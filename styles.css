@@ -11,20 +11,52 @@
   --vw-green: #22d37a;
   --danger-red: #ff3b30;
   --red-glow: rgba(255, 59, 48, 0.65);
-  --ambient-color: #38b6ff;
-  --ambient-glow: rgba(56, 182, 255, 0.52);
+  --ambient-color: #2bb8ff;
+  --ambient-glow: rgba(43, 184, 255, 0.72);
+  --ambient-soft: rgba(43, 184, 255, 0.24);
+  --ambient-wash: rgba(43, 184, 255, 0.14);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 
-/* 30-Color Style VW Cabin Ambient Lighting Themes */
-.cockpit-unified.ambient-blue   { --ambient-color: #38b6ff; --ambient-glow: rgba(56, 182, 255, 0.55); }
-.cockpit-unified.ambient-green  { --ambient-color: #22d37a; --ambient-glow: rgba(34, 211, 122, 0.55); }
-.cockpit-unified.ambient-red    { --ambient-color: #ff453a; --ambient-glow: rgba(255, 69, 58, 0.55); }
-.cockpit-unified.ambient-amber  { --ambient-color: #ffab2e; --ambient-glow: rgba(255, 171, 46, 0.55); }
-.cockpit-unified.ambient-purple { --ambient-color: #b46cff; --ambient-glow: rgba(180, 108, 255, 0.55); }
-.cockpit-unified.ambient-white  { --ambient-color: #e8f2ff; --ambient-glow: rgba(232, 242, 255, 0.52); }
+/* 30-Color Style VW Cabin Ambient Lighting Themes — High-Contrast Vivid Presets */
+.cockpit-unified.ambient-blue {
+  --ambient-color: #2bb8ff;
+  --ambient-glow: rgba(43, 184, 255, 0.78);
+  --ambient-soft: rgba(43, 184, 255, 0.26);
+  --ambient-wash: rgba(43, 184, 255, 0.16);
+}
+.cockpit-unified.ambient-green {
+  --ambient-color: #1ee882;
+  --ambient-glow: rgba(30, 232, 130, 0.78);
+  --ambient-soft: rgba(30, 232, 130, 0.26);
+  --ambient-wash: rgba(30, 232, 130, 0.16);
+}
+.cockpit-unified.ambient-red {
+  --ambient-color: #ff3b4e;
+  --ambient-glow: rgba(255, 59, 78, 0.82);
+  --ambient-soft: rgba(255, 59, 78, 0.28);
+  --ambient-wash: rgba(255, 59, 78, 0.18);
+}
+.cockpit-unified.ambient-amber {
+  --ambient-color: #ffaa22;
+  --ambient-glow: rgba(255, 170, 34, 0.8);
+  --ambient-soft: rgba(255, 170, 34, 0.27);
+  --ambient-wash: rgba(255, 170, 34, 0.16);
+}
+.cockpit-unified.ambient-purple {
+  --ambient-color: #c266ff;
+  --ambient-glow: rgba(194, 102, 255, 0.82);
+  --ambient-soft: rgba(194, 102, 255, 0.28);
+  --ambient-wash: rgba(194, 102, 255, 0.18);
+}
+.cockpit-unified.ambient-white {
+  --ambient-color: #f2f8ff;
+  --ambient-glow: rgba(242, 248, 255, 0.78);
+  --ambient-soft: rgba(242, 248, 255, 0.24);
+  --ambient-wash: rgba(242, 248, 255, 0.14);
+}
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -350,16 +382,16 @@ html, body {
 .dash-cowl::after {
   content: "";
   position: absolute;
-  left: 3%;
-  right: 3%;
-  bottom: 0;
-  height: 2.2px;
-  background: linear-gradient(90deg, transparent, var(--ambient-color), var(--ambient-color), transparent);
-  opacity: 0.92;
-  box-shadow: 0 0 10px var(--ambient-glow);
+  left: 1%;
+  right: 1%;
+  bottom: -1px;
+  height: 3.5px;
+  background: linear-gradient(90deg, transparent, var(--ambient-color) 12%, var(--ambient-color) 88%, transparent);
+  opacity: 0.98;
+  box-shadow: 0 0 14px var(--ambient-glow), 0 3px 16px var(--ambient-glow);
   transition: background 0.35s, box-shadow 0.35s, opacity 0.35s;
 }
-.cockpit-unified.engine-off .dash-cowl::after { opacity: 0.22; }
+.cockpit-unified.engine-off .dash-cowl::after { opacity: 0.72; }
 
 /* BOTTOM 2/3: Seamless T7 Dashboard Deck */
 .dashboard-deck {
@@ -440,12 +472,12 @@ html, body {
   justify-content: space-between;
   padding: 4px 10px;
   border-radius: 13px;
-  background: radial-gradient(circle at 50% 55%, rgba(12, 22, 36, 0.96), rgba(4, 8, 14, 0.98));
-  border: 1.5px solid color-mix(in srgb, var(--ambient-color) 48%, rgba(255, 255, 255, 0.2));
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95), 0 0 10px var(--ambient-glow);
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--ambient-color) 12%, #0a1422), rgba(4, 8, 14, 0.98));
+  border: 2px solid color-mix(in srgb, var(--ambient-color) 78%, rgba(255, 255, 255, 0.22));
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.92), 0 0 15px var(--ambient-glow);
   z-index: 14;
   overflow: visible;
-  transition: border-color 0.35s, box-shadow 0.35s;
+  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
 }
 .gauge-slot {
   position: relative;
@@ -463,13 +495,13 @@ html, body {
   max-width: 74px;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1.5px solid var(--ambient-color);
-  background: radial-gradient(circle, #0a121d 54%, #112236 100%);
+  border: 2px solid var(--ambient-color);
+  background: radial-gradient(circle, #0a121d 50%, color-mix(in srgb, var(--ambient-color) 24%, #0d1929) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 10px rgba(56, 182, 255, 0.22);
-  transition: border-color 0.35s;
+  box-shadow: inset 0 0 12px var(--ambient-soft), 0 0 8px var(--ambient-soft);
+  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
 }
 .gauge-ring {
   position: absolute;
@@ -604,10 +636,10 @@ html, body {
 /* Interactive 2024 VW Flat-Bottom Steering Wheel */
 .steering-wrap {
   position: absolute;
-  bottom: -11%;
+  bottom: 4%;
   left: 49%;
-  width: 60%;
-  max-width: 220px;
+  width: 64%;
+  max-width: 238px;
   aspect-ratio: 1;
   transform: translateX(-50%);
   z-index: 7;
@@ -633,23 +665,23 @@ html, body {
 }
 .horn-hotspot {
   position: absolute;
-  top: 34%;
-  left: 34%;
-  width: 32%;
-  height: 32%;
+  top: 29.5%;
+  left: 29.5%;
+  width: 41%;
+  height: 41%;
   border-radius: 50%;
-  border: 1.5px solid rgba(220, 232, 245, 0.55);
+  border: 1.5px solid rgba(226, 238, 250, 0.62);
   background: radial-gradient(circle at 38% 30%, #263140 0%, #10151d 68%, #090c12 100%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.88);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 3;
-  padding: 5px;
+  padding: 2.5px;
   transition: transform 0.1s, box-shadow 0.15s;
 }
-.horn-hotspot:active { transform: scale(0.91); box-shadow: 0 0 18px var(--vw-blue-glow); }
+.horn-hotspot:active { transform: scale(0.91); box-shadow: 0 0 20px var(--ambient-glow); }
 .vw-emblem { width: 100%; height: 100%; filter: none !important; }
 
 /* Wiper / Washer Stalk Assembly (Bottom-Right of Driver Zone) */
@@ -738,9 +770,10 @@ html, body {
   gap: 5px;
   padding: 5px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #10151e 0%, #070a10 100%);
-  border: 1.5px solid rgba(165, 200, 232, 0.34);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ambient-color) 12%, #0e141f) 0%, #070a10 100%);
+  border: 2px solid color-mix(in srgb, var(--ambient-color) 85%, rgba(255, 255, 255, 0.25));
+  box-shadow: 0 0 18px var(--ambient-glow), inset 0 0 14px var(--ambient-soft), 0 6px 20px rgba(0, 0, 0, 0.72);
+  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
 }
 
 /* Left Bezel: Dashboard-mounted DSG Shift-by-Wire (P / R / N / D) */
@@ -752,11 +785,12 @@ html, body {
   padding: 3px;
   border-radius: 8px;
   background: linear-gradient(180deg, #1b222d, #0d1118);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--ambient-color) 42%, rgba(255, 255, 255, 0.16));
+  transition: border-color 0.35s, box-shadow 0.35s;
 }
 .t7-shifter-bay.active {
-  border-color: color-mix(in srgb, var(--ambient-color) 65%, transparent);
-  box-shadow: inset 0 0 10px rgba(56, 182, 255, 0.14);
+  border-color: color-mix(in srgb, var(--ambient-color) 85%, transparent);
+  box-shadow: inset 0 0 12px var(--ambient-soft);
 }
 .dsg-header {
   font-size: 7.5px;
@@ -783,10 +817,10 @@ html, body {
 }
 .dsg-btn:active { transform: scale(0.92); }
 .dsg-btn.active {
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.42), rgba(14, 96, 158, 0.58));
-  border-color: #8ee0ff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ambient-color) 52%, #13253a), color-mix(in srgb, var(--ambient-color) 32%, #0a1420));
+  border-color: var(--ambient-color);
   color: #ffffff;
-  box-shadow: 0 0 8px rgba(56, 182, 255, 0.48);
+  box-shadow: 0 0 10px var(--ambient-glow);
 }
 
 /* Center: Large 10" Discover Pro Touchscreen */
@@ -796,11 +830,12 @@ html, body {
   min-width: 0;
   border-radius: 8px;
   overflow: hidden;
-  background: linear-gradient(180deg, #0d192b 0%, #060c15 100%);
-  border: 1px solid rgba(155, 200, 238, 0.35);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ambient-color) 20%, #0a121f) 0%, #060b14 68%);
+  border: 1.5px solid color-mix(in srgb, var(--ambient-color) 75%, rgba(255, 255, 255, 0.25));
+  box-shadow: inset 0 0 18px var(--ambient-wash), 0 0 10px var(--ambient-soft);
   display: flex;
   flex-direction: column;
+  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
 }
 .screen-content {
   position: relative;
@@ -1041,7 +1076,11 @@ html, body {
   padding: 0;
 }
 .screen-tab:last-child { border-right: none; }
-.screen-tab.active { background: rgba(56, 182, 255, 0.28); color: #f0fbff; }
+.screen-tab.active {
+  background: color-mix(in srgb, var(--ambient-color) 34%, transparent);
+  color: #ffffff;
+  box-shadow: inset 0 2px 0 var(--ambient-color);
+}
 
 /* Right Bezel: Authentic T7 Vertical Electric Doors & Tailgate Switches */
 .t7-doors-bay {
@@ -1052,7 +1091,8 @@ html, body {
   padding: 3px;
   border-radius: 8px;
   background: linear-gradient(180deg, #1b222d, #0d1118);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--ambient-color) 42%, rgba(255, 255, 255, 0.16));
+  transition: border-color 0.35s;
 }
 .t7-door-btn {
   flex: 1;
@@ -1142,9 +1182,10 @@ html, body {
 }
 .vol-fill {
   height: 100%;
-  background: linear-gradient(90deg, #38b6ff, #8ee7ff);
+  background: linear-gradient(90deg, var(--ambient-color), color-mix(in srgb, var(--ambient-color) 60%, #ffffff));
   border-radius: 99px;
-  transition: width 0.18s ease;
+  box-shadow: 0 0 8px var(--ambient-glow);
+  transition: width 0.18s ease, background 0.35s;
 }
 
 /* ROW 3: Authentic T7 START + EPB + Capacitive Shortcut Row */
@@ -1255,8 +1296,10 @@ html, body {
   gap: 5px;
   padding: 3px 5px;
   border-radius: 9px;
-  background: linear-gradient(180deg, #131922, #090c11);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ambient-color) 10%, #131922), #090c11);
+  border: 1.5px solid color-mix(in srgb, var(--ambient-color) 62%, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 0 12px var(--ambient-soft), inset 0 0 10px var(--ambient-wash);
+  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
 }
 .shelf-btn {
   border-radius: 7px;
@@ -1273,13 +1316,19 @@ html, body {
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
-  transition: transform 0.08s, border-color 0.2s, background 0.2s;
+  transition: transform 0.08s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .shelf-btn:active { transform: scale(0.94); }
 .shelf-btn.active {
   border-color: var(--ambient-color);
-  background: rgba(56, 182, 255, 0.2);
+  background: var(--ambient-soft);
   color: #eef9ff;
+}
+#btn-ambient {
+  border-color: var(--ambient-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ambient-color) 30%, #1c2430), color-mix(in srgb, var(--ambient-color) 14%, #0f141c));
+  color: #ffffff;
+  box-shadow: 0 0 10px var(--ambient-soft);
 }
 .shelf-btn.charging {
   border-color: var(--vw-green);
@@ -1292,7 +1341,7 @@ html, body {
   height: 10px;
   border-radius: 50%;
   background: var(--ambient-color);
-  box-shadow: 0 0 8px var(--ambient-glow);
+  box-shadow: 0 0 10px var(--ambient-glow);
   flex: 0 0 10px;
 }
 
@@ -1323,6 +1372,20 @@ html, body {
 /* =========================================================
    PASSENGER ZONE (Right 24%): T7 Double-Layer Storage & Toys
    ========================================================= */
+.zone-passenger::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 8%;
+  top: 50%;
+  height: 3px;
+  border-radius: 99px;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--ambient-color), color-mix(in srgb, var(--ambient-color) 85%, #ffffff) 60%, transparent);
+  box-shadow: 0 0 12px var(--ambient-glow), 0 2px 14px var(--ambient-glow);
+  transition: background 0.35s, box-shadow 0.35s;
+}
 .glovebox-img {
   position: absolute;
   inset: 0;
@@ -1530,7 +1593,7 @@ html, body {
   }
   .lt-btn span { font-size: 6.5px; }
 
-  .steering-wrap { width: 54%; bottom: -16%; left: 49%; }
+  .steering-wrap { width: 58%; bottom: 0%; left: 49%; }
 
   .stalk-assembly {
     width: clamp(62px, 8.2vw, 70px);
