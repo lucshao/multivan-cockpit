@@ -2,15 +2,25 @@
   'use strict';
 
   /* =========================================================
-     STATE — 2024 Volkswagen Multivan (T7) Pure White LHD
+     STATE — 2024 Volkswagen Multivan (T7) LHD Authentic Cockpit
      ========================================================= */
   const state = {
     muted: false,
+    masterVol: 0.75, // 0..1 controlled by VW volume touch slider
     engineOn: false,
     gear: 'P',
-    dccMode: 'comfort', // 'eco' | 'comfort' | 'sport'
+    epbOn: true, // EPB Electronic Parking Brake
+    dccMode: 'comfort', // 'eco' | 'comfort' | 'sport' | 'individual'
+    assistOn: false, // IQ.Drive Travel Assist
+    iqLightOn: false, // IQ.Light LED Matrix headlights
+    clusterDigitalView: false, // Digital Cockpit Pro VIEW toggle
     doorLeftOpen: false,
     doorRightOpen: false,
+    tailgateOpen: false,
+    cupholderOut: false,
+    wirelessCharging: false,
+    ambientIdx: 0,
+    upperBoxOpen: false,
     acOn: false,
     climatePower: false,
     autoMode: false,
@@ -43,16 +53,26 @@
     { name: '漢諾威旅途曲', sub: 'FM 104.5 · 德系輕爵士', notes: [293.7, 370.0, 440.0, 587.3, 440.0, 370.0] }
   ];
 
+  const DCC_ORDER = ['eco', 'comfort', 'sport', 'individual'];
   const DCC_INFO = {
-    eco:     { label: '節能 Eco',     speed: 55, bump: 0.65, tint: 'rgba(34, 211, 122, 0.05)', humMult: 0.90 },
-    comfort: { label: '舒適 Comfort', speed: 65, bump: 0.85, tint: 'transparent',              humMult: 1.00 },
-    sport:   { label: '運動 Sport',   speed: 82, bump: 1.35, tint: 'rgba(255, 69, 58, 0.05)',  humMult: 1.18 }
+    eco:        { short: '節能', label: '節能 Eco',        speed: 55, bump: 0.65, tint: 'rgba(34, 211, 122, 0.05)', humMult: 0.90 },
+    comfort:    { short: '舒適', label: '舒適 Comfort',    speed: 65, bump: 0.85, tint: 'transparent',              humMult: 1.00 },
+    sport:      { short: '運動', label: '運動 Sport',      speed: 82, bump: 1.35, tint: 'rgba(255, 69, 58, 0.05)',  humMult: 1.18 },
+    individual: { short: '個人', label: '個人 Individual', speed: 72, bump: 1.00, tint: 'rgba(180, 108, 255, 0.05)', humMult: 1.06 }
   };
 
+  const AMBIENT_THEMES = [
+    { cls: 'ambient-blue',   name: '冰川藍' },
+    { cls: 'ambient-green',  name: '森林綠' },
+    { cls: 'ambient-red',    name: '熱情紅' },
+    { cls: 'ambient-amber',  name: '暖日橘' },
+    { cls: 'ambient-purple', name: '星際紫' },
+    { cls: 'ambient-white',  name: '純淨白' }
+  ];
+
   /* =========================================================
-     HIGH-CLARITY WEB AUDIO API ENGINE (Tuned for iPhone speakers)
-     - Dedicated stoppable buses for fan, radio, spray, and cruise hum
-     - Synchronous iOS Safari silent-buffer hardware unlock
+     HIGH-CLARITY WEB AUDIO API + HTML5 WAV BLOB ENGINE
+     - Tuned for iPhone speakers, synced to VW volume touch slider
      - Releases audioSession & suspends cleanly on background/exit
      ========================================================= */
   let audioCtx = null;
@@ -78,6 +98,14 @@
         navigator.audioSession.type = type;
       }
     } catch (_) {}
+  }
+
+  function applyMasterVolume() {
+    if (masterOut && audioCtx) {
+      try {
+        masterOut.gain.setTargetAtTime(state.muted ? 0 : state.masterVol, audioCtx.currentTime, 0.05);
+      } catch (_) {}
+    }
   }
 
   function stopHtmlSfx() {
@@ -202,7 +230,7 @@
 
   setAudioSessionType('playback');
 
-  /* Pure-JS 16-bit PCM WAV generator -> Blob/Data URI fallback for iOS WebViews */
+  /* Pure-JS 16-bit PCM WAV generator -> Blob/Data URI fallback */
   const wavCache = {};
   const wavBlobCache = {};
   function writeWavBuffer(samples, sampleRate = 22050) {
@@ -264,7 +292,6 @@
         }
       });
     } else if (name === 'horn') {
-      // Classic VW German dual-tone Bosch fanfare horn (400 Hz + 500 Hz)
       samples = new Float32Array(Math.floor(sr * 0.42));
       for (let i = 0; i < samples.length; i++) {
         const t = i / sr;
@@ -285,7 +312,6 @@
         samples[i] = (hp * 0.65 + w * 0.2) * env * 0.55;
       }
     } else if (name === 'engine') {
-      // Crisp 2.0 TSI turbo four-cylinder crank & idle settle
       samples = new Float32Array(Math.floor(sr * 0.92));
       let phase = 0;
       for (let i = 0; i < samples.length; i++) {
@@ -297,7 +323,6 @@
         samples[i] = Math.tanh(raw * 1.35) * 0.6 * env;
       }
     } else if (name === 'door') {
-      // Smooth electric sliding door motor whir + soft latch
       samples = new Float32Array(Math.floor(sr * 0.55));
       let phase = 0;
       for (let i = 0; i < samples.length; i++) {
@@ -331,7 +356,7 @@
   }
 
   function playHtmlWav(name, volume = 1.0) {
-    if (state.muted || isPageHidden || document.hidden) return Promise.resolve('muted');
+    if (state.muted || state.masterVol <= 0.01 || isPageHidden || document.hidden) return Promise.resolve('muted');
     try {
       setAudioSessionType('playback');
       buildWavClip(name);
@@ -341,7 +366,7 @@
       const trySrc = (url, label) => {
         if (!url) return Promise.resolve(`ERR:no_${label}`);
         el.src = url;
-        el.volume = Math.max(0, Math.min(1, volume));
+        el.volume = Math.max(0, Math.min(1, volume * state.masterVol));
         el.playsInline = true;
         try { el.load(); } catch (_) {}
         const p = el.play();
@@ -373,7 +398,7 @@
       comp.attack.value = 0.005;
       comp.release.value = 0.12;
       masterOut = audioCtx.createGain();
-      masterOut.gain.value = 0.95;
+      masterOut.gain.value = state.muted ? 0 : state.masterVol;
       masterOut.connect(comp);
       comp.connect(audioCtx.destination);
     }
@@ -467,7 +492,6 @@
     const ctx = ensureAudio();
     if (!ctx || !masterOut) return;
     const now = ctx.currentTime;
-    // 2.0 TSI smooth turbo startup + VW welcome chime
     [102, 204, 306].forEach((base, idx) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -495,7 +519,6 @@
     const ctx = ensureAudio();
     if (!ctx || !masterOut) return;
     const now = ctx.currentTime;
-    // Authentic German VW dual-tone fanfare horn (400 Hz + 500 Hz + overtone)
     [400.0, 500.0, 800.0].forEach((f, idx) => {
       const o = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
@@ -521,7 +544,6 @@
     const ctx = ensureAudio();
     if (!ctx || !masterOut) return;
     const now = ctx.currentTime;
-    // Gentle safety chime + smooth electric door motor whir
     const beepFreq = opening ? 880 : 660;
     const b = ctx.createOscillator();
     const bg = ctx.createGain();
@@ -548,6 +570,26 @@
     mg.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
     m.connect(mf); mf.connect(mg); mg.connect(masterOut);
     m.start(now + 0.06); m.stop(now + 0.6);
+  }
+
+  function playEpbServo(engaged) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx || !masterOut) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sawtooth';
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 340;
+    o.frequency.setValueAtTime(engaged ? 170 : 250, now);
+    o.frequency.linearRampToValueAtTime(engaged ? 245 : 155, now + 0.24);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.1, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    o.connect(f); f.connect(g); g.connect(masterOut);
+    o.start(now); o.stop(now + 0.28);
   }
 
   function playSpraySound(duration = 1.1) {
@@ -672,7 +714,7 @@
 
   function updateEngineHumAudio() {
     const spd = Math.abs(roadSpeed);
-    const active = state.engineOn && (state.gear === 'D' || state.gear === 'R') && spd > 0.6 && !state.muted && !isPageHidden && !document.hidden;
+    const active = state.engineOn && !state.epbOn && (state.gear === 'D' || state.gear === 'R') && spd > 0.6 && !state.muted && !isPageHidden && !document.hidden;
     if (!active) {
       stopEngineHumNow();
       return;
@@ -780,10 +822,10 @@
   }
 
   function syncReverseBeep() {
-    const active = state.engineOn && state.gear === 'R' && !state.muted && !isPageHidden && !document.hidden;
+    const active = state.engineOn && !state.epbOn && state.gear === 'R' && !state.muted && !isPageHidden && !document.hidden;
     if (active && !parkBeepTimer) {
       parkBeepTimer = setInterval(() => {
-        if (state.engineOn && state.gear === 'R' && !isPageHidden && !document.hidden) {
+        if (state.engineOn && !state.epbOn && state.gear === 'R' && !isPageHidden && !document.hidden) {
           playClick(1480, 0.09, 0.14);
         }
       }, 950);
@@ -846,7 +888,7 @@
       drawW = boxW;
       drawH = boxW / imgRatio;
       offX = 0;
-      offY = (boxH - drawH) * 0.66; // matches CSS object-position: center 66%
+      offY = (boxH - drawH) * 0.66;
     } else {
       drawH = boxH;
       drawW = boxH * imgRatio;
@@ -918,14 +960,11 @@
     ctx.restore();
   }
 
-  /* Photorealistic infinite coastal highway driving/reversing loop:
-     Dual-phase optical-flow zoom around vanishing point, clipped strictly above
-     the glossy Pure White 2024 VW Multivan hood contour! */
   function drawInfiniteRoad() {
     const dcc = DCC_INFO[state.dccMode];
-    const targetSpeed = (state.engineOn && state.gear === 'D')
+    const targetSpeed = (state.engineOn && !state.epbOn && state.gear === 'D')
       ? dcc.speed
-      : (state.engineOn && state.gear === 'R')
+      : (state.engineOn && !state.epbOn && state.gear === 'R')
         ? -14
         : 0;
 
@@ -934,26 +973,30 @@
 
     updateEngineHumAudio();
 
+    const kmh = Math.round(Math.abs(roadSpeed));
     const spdEl = document.getElementById('needle-spd');
     if (spdEl) {
       const spdFrac = Math.min(1, Math.abs(roadSpeed) / 110);
       const deg = -125 + spdFrac * 210;
       spdEl.style.transform = `rotate(${deg}deg)`;
     }
-    const homeGearEl = document.getElementById('home-gear');
-    if (homeGearEl) {
-      const kmh = Math.round(Math.abs(roadSpeed));
-      homeGearEl.textContent = kmh > 0 ? `${state.gear} · ${kmh} km/h` : `${state.gear} 檔`;
+    const digSpdEl = document.getElementById('cluster-speed-dig');
+    if (digSpdEl) digSpdEl.textContent = `${kmh} km/h`;
+
+    const homeEngEl = document.getElementById('home-engine');
+    if (homeEngEl) {
+      homeEngEl.textContent = state.engineOn
+        ? (kmh > 0 ? `${state.gear} 檔 · ${kmh} km/h` : `已啟動 · ${state.gear} 檔`)
+        : '未點火 · P 檔';
     }
     if (!state.washerActive && state.wiperMode === 0) {
       const subEl = document.getElementById('cluster-sub');
       if (subEl) {
-        const kmh = Math.round(Math.abs(roadSpeed));
-        const anyDoor = state.doorLeftOpen || state.doorRightOpen;
+        const anyDoor = state.doorLeftOpen || state.doorRightOpen || state.tailgateOpen;
         subEl.textContent = kmh > 0
-          ? `${kmh} KM/H`
+          ? (state.assistOn ? `IQ.DRIVE ${kmh}` : `${kmh} KM/H`)
           : anyDoor
-            ? '滑門開啟'
+            ? '車門開啟'
             : (state.engineOn && state.climatePower ? `${state.driverTemp}°C` : 'MULTIVAN');
       }
     }
@@ -961,7 +1004,6 @@
     const wsImg = document.getElementById('windshield-img');
     const moveAmt = Math.min(1, Math.abs(roadSpeed) / 50);
 
-    // Subtle suspension bounce on Pure White Multivan hood scaled by DCC mode
     if (wsImg) {
       const bobY = moveAmt * Math.sin(roadDist * 1.15) * dcc.bump;
       const swayX = moveAmt * Math.sin(roadDist * 0.42) * 1.1;
@@ -990,13 +1032,11 @@
 
     const steerShift = -smoothedSteer * cw * 0.0012;
     const baseBox = getImgDrawBox(cw, ch);
-    // Anchor zoom at the centered highway vanishing point of windshield.jpg
     const [vpImgX] = imgToCanvas(0.492, 0.372);
     const pivotX = vpImgX;
     const pivotY = 0;
 
     rctx.save();
-    // Clip strictly above the Pure White 2024 Multivan hood contour
     const [, hoodCenterY] = imgToCanvas(0.5, 0.625);
     const [hlX, hlY] = imgToCanvas(0.24, 0.680);
     const [hlEdgeX, hlEdgeY] = imgToCanvas(0.06, 0.810);
@@ -1019,7 +1059,6 @@
     rctx.globalAlpha = sceneAlpha;
     const camBounceY = -moveAmt * Math.sin(roadDist * 1.15) * 1.05;
 
-    // 1. Seamless dual-phase optical-flow photo zoom
     rctx.save();
     rctx.translate(0, camBounceY);
     const panBack = steerShift * pBack;
@@ -1028,13 +1067,11 @@
     drawZoomedPhotoLayer(rctx, wsImg, baseBox, pivotX, pivotY, Math.max(1.04, scaleFront), panFront, smooth);
     rctx.restore();
 
-    // 2. Wet asphalt contrast when raining
     if (state.rainOn) {
       rctx.fillStyle = 'rgba(20, 36, 52, 0.18)';
       rctx.fillRect(0, 0, cw, ch);
     }
 
-    // 3. Perspective-aligned road cues & passing sunlight shadow bands
     const roadShift = ((roadDist * 0.085) % 1 + 1) % 1;
     const vpX = pivotX + steerShift * 0.4;
     const laneBotY = ch * 0.96;
@@ -1062,7 +1099,6 @@
       const yN = pNext * laneBotY;
       const alpha = sceneAlpha * Math.min(1, p * 2.2) * (1 - Math.max(0, (p - 0.85) / 0.15));
 
-      // Matched to Multivan windshield.jpg coastal lane perspective
       const yelX = vpX + (cw * 0.25 - vpX) * p;
       const rEdgeX = vpX + (cw * 0.72 - vpX) * p;
       const rEdgeXN = vpX + (cw * 0.72 - vpX) * pNext;
@@ -1088,7 +1124,6 @@
       rctx.fillRect(railX, y - 3 - p * 12, 1.2 + p * 3.5, 2 + p * 4);
     }
 
-    // 4. Radial motion streaks at highway speed
     if (roadSpeed > 42) {
       const sAlpha = Math.min(0.24, (roadSpeed - 42) / 110);
       rctx.strokeStyle = `rgba(255, 255, 255, ${sAlpha})`;
@@ -1105,7 +1140,6 @@
       }
     }
 
-    // 5. Reverse light ambiance when backing up in R
     if (roadSpeed < -1) {
       const revGrad = rctx.createLinearGradient(0, ch * 0.5, 0, ch);
       revGrad.addColorStop(0, 'rgba(200, 235, 255, 0)');
@@ -1117,7 +1151,6 @@
     rctx.restore();
   }
 
-  /* Live Dynamic Rear-View Camera with Pure White Multivan Rear Bumper & Curved Guidelines */
   function drawRearCamera() {
     if (!cctx || !camCanvas || state.screenTab !== 'camera') return;
     if (camW < 10 || camH < 10) {
@@ -1130,7 +1163,7 @@
       if (state.engineOn && state.gear === 'R') {
         labelEl.textContent = `倒車顯影 · R 檔 (${Math.round(Math.abs(roadSpeed))} km/h)`;
       } else {
-        labelEl.textContent = state.engineOn ? `後方攝影機 · ${state.gear} 檔` : '後方攝影機 · 待機中';
+        labelEl.textContent = state.engineOn ? `Rear Assist · ${state.gear} 檔` : 'Rear Assist · 待機中';
       }
     }
 
@@ -1165,7 +1198,7 @@
     cctx.fillStyle = 'rgba(10, 18, 28, 0.28)';
     cctx.fillRect(0, 0, camW, camH);
 
-    // Pure White Multivan Rear Bumper Silhouette at bottom
+    // Pure White Multivan Rear Bumper
     cctx.fillStyle = '#dfe6ee';
     cctx.beginPath();
     cctx.ellipse(camW * 0.5, camH + camH * 0.16, camW * 0.58, camH * 0.24, 0, Math.PI, Math.PI * 2);
@@ -1174,7 +1207,6 @@
     cctx.lineWidth = 1.2;
     cctx.stroke();
 
-    // Dynamic curved parking guidelines responding to steering
     const bend = state.steerAngle * (camW * 0.0085);
     const botL = camW * 0.24;
     const botR = camW * 0.76;
@@ -1231,7 +1263,7 @@
       cctx.restore();
     });
 
-    if (state.engineOn && state.gear === 'R') {
+    if (state.engineOn && !state.epbOn && state.gear === 'R') {
       const pulse = (performance.now() * 0.0024) % 1;
       [0, 0.33, 0.66].forEach((off, idx) => {
         const phase = (pulse + off) % 1;
@@ -1460,8 +1492,8 @@
     const cockpit = document.getElementById('cockpit-root');
     if (cockpit) {
       cockpit.classList.toggle('engine-off', !state.engineOn);
-      cockpit.classList.remove('dcc-eco', 'dcc-comfort', 'dcc-sport');
-      cockpit.classList.add(`dcc-${state.dccMode}`);
+      AMBIENT_THEMES.forEach((t) => cockpit.classList.remove(t.cls));
+      cockpit.classList.add(AMBIENT_THEMES[state.ambientIdx].cls);
     }
 
     document.getElementById('hud-engine-dot').classList.toggle('on', state.engineOn);
@@ -1470,17 +1502,21 @@
     btnEngine.classList.toggle('start-invite', !state.engineOn);
     btnEngine.setAttribute('aria-label', state.engineOn ? 'ENGINE 運行中，點擊 STOP 熄火' : 'ENGINE 已熄火，點擊 START 發動');
 
+    // Screen-left DSG Shift-by-Wire bay
     document.getElementById('dsg-shifter').classList.toggle('active', state.engineOn);
-    document.getElementById('dsg-gear').textContent = state.gear;
-
-    document.querySelectorAll('.gear-pill').forEach((btn) => {
+    document.querySelectorAll('.dsg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.gear === state.gear);
     });
     document.getElementById('cluster-gear').textContent = state.gear;
 
+    // Digital Cockpit Pro VIEW & EPB indicator
+    document.getElementById('driver-cluster').classList.toggle('view-digital', state.clusterDigitalView);
+    document.getElementById('cluster-epb').classList.toggle('on', state.epbOn);
+    document.getElementById('btn-epb').classList.toggle('on-red', state.epbOn);
+
     const sportBonus = state.dccMode === 'sport' ? 18 : state.dccMode === 'eco' ? -10 : 0;
     const rpmDeg = state.engineOn
-      ? (state.gear === 'D' ? -24 + sportBonus : state.gear === 'R' ? -55 : -82)
+      ? (!state.epbOn && state.gear === 'D' ? -24 + sportBonus : !state.epbOn && state.gear === 'R' ? -55 : -82)
       : -125;
     document.getElementById('needle-rpm').style.transform = `rotate(${rpmDeg}deg)`;
 
@@ -1490,48 +1526,67 @@
     }
     document.getElementById('sunglasses-tint').classList.toggle('on', state.sunglassesOn);
     document.getElementById('flashlight-beam').classList.toggle('on', state.flashlightOn);
+    document.getElementById('iq-light-beam').classList.toggle('on', state.engineOn && state.iqLightOn);
+    document.getElementById('iq-lane-overlay').classList.toggle('on', state.engineOn && state.assistOn);
     document.getElementById('dcc-tint').style.background = DCC_INFO[state.dccMode].tint;
 
-    // Power Sliding Doors visual sync (buttons, floating HUD badges, top-down van SVG, home tile)
+    // Screen-right Power Sliding Doors & Power Tailgate
     document.getElementById('btn-door-l').classList.toggle('open', state.doorLeftOpen);
     document.getElementById('btn-door-r').classList.toggle('open', state.doorRightOpen);
+    document.getElementById('btn-tailgate').classList.toggle('open', state.tailgateOpen);
     document.getElementById('door-hud-l').classList.toggle('open', state.doorLeftOpen);
     document.getElementById('door-hud-r').classList.toggle('open', state.doorRightOpen);
+    document.getElementById('door-hud-tail').classList.toggle('open', state.tailgateOpen);
     document.getElementById('svg-door-l').classList.toggle('open', state.doorLeftOpen);
     document.getElementById('svg-door-r').classList.toggle('open', state.doorRightOpen);
+    document.getElementById('svg-tailgate').classList.toggle('open', state.tailgateOpen);
 
-    const doorSummary = state.doorLeftOpen && state.doorRightOpen
-      ? '雙側滑門開啟'
-      : state.doorLeftOpen
-        ? '左側滑門開啟'
-        : state.doorRightOpen
-          ? '右側滑門開啟'
-          : '滑門全關';
-    document.getElementById('home-doors').textContent = doorSummary;
-    document.getElementById('veh-doors').textContent = `左${state.doorLeftOpen ? '開' : '關'} · 右${state.doorRightOpen ? '開' : '關'}`;
+    const openList = [];
+    if (state.doorLeftOpen) openList.push('左門');
+    if (state.doorRightOpen) openList.push('右門');
+    if (state.tailgateOpen) openList.push('尾門');
+    document.getElementById('home-doors').textContent = openList.length ? `${openList.join('·')}開啟` : '車門全關';
+    document.getElementById('veh-doors').textContent = `左${state.doorLeftOpen ? '開' : '關'} · 右${state.doorRightOpen ? '開' : '關'} · 尾${state.tailgateOpen ? '開' : '關'}`;
 
-    document.querySelectorAll('.dcc-btn').forEach((btn) => {
+    // DCC Drive Mode chips & MODE shortcut label
+    document.querySelectorAll('.dcc-chip').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.dcc === state.dccMode);
     });
-    document.getElementById('veh-dcc').textContent = DCC_INFO[state.dccMode].label;
+    const dccInfo = DCC_INFO[state.dccMode];
+    document.getElementById('home-dcc').textContent = dccInfo.label;
+    document.getElementById('mode-key-sub').textContent = dccInfo.short;
+    document.getElementById('btn-mode-key').classList.toggle('on-blue', state.engineOn && state.dccMode !== 'comfort');
+    document.getElementById('btn-assist-key').classList.toggle('on-green', state.engineOn && state.assistOn);
     document.getElementById('veh-angle').textContent = `${Math.round(state.steerAngle)}°`;
 
-    // Climatronic rendering
+    // 3-Zone Climatronic rendering + Touch Slider values
     const on = state.engineOn && state.climatePower;
+    const rearTemp = Math.round((state.driverTemp + state.passengerTemp) / 2);
     const drvLcd = document.getElementById('lcd-temp-l');
     const pasLcd = document.getElementById('lcd-temp-r');
+    const rearLcd = document.getElementById('lcd-temp-rear');
     drvLcd.textContent = on ? `${state.driverTemp}°C` : '--°';
     pasLcd.textContent = on ? `${state.passengerTemp}°C` : '--°';
+    rearLcd.textContent = on ? `${rearTemp}°C` : '--°';
     drvLcd.classList.toggle('off', !on);
     pasLcd.classList.toggle('off', !on);
+    rearLcd.classList.toggle('off', !on);
     document.getElementById('dial-val-l').textContent = `${state.driverTemp}°`;
     document.getElementById('dial-val-r').textContent = `${state.passengerTemp}°`;
+    document.getElementById('vol-fill').style.width = `${Math.round(state.masterVol * 100)}%`;
 
     document.getElementById('lcd-auto').classList.toggle('auto-on', on && state.autoMode);
     document.getElementById('lcd-ac').classList.toggle('ac-on', on && state.acOn);
-    document.getElementById('btn-auto').classList.toggle('active', on && state.autoMode);
+    document.getElementById('lcd-recirc').classList.toggle('recirc-on', state.engineOn && state.recirc);
+
+    document.getElementById('btn-auto').classList.toggle('on-blue', on && state.autoMode);
+    document.getElementById('btn-auto-screen').classList.toggle('active', on && state.autoMode);
+    document.getElementById('btn-clima-key').classList.toggle('on-blue', state.screenTab === 'clima' || on);
     document.getElementById('btn-ac').classList.toggle('on-blue', on && state.acOn);
     document.getElementById('btn-recirc').classList.toggle('on-amber', state.engineOn && state.recirc);
+
+    // Far-left VW touch lighting & defrost panel
+    document.getElementById('btn-iqlight').classList.toggle('on-blue', state.engineOn && state.iqLightOn);
     document.getElementById('btn-fdefrost').classList.toggle('on-amber', state.engineOn && state.frontDefrost);
     document.getElementById('btn-rdefrost').classList.toggle('on-amber', state.engineOn && state.rearDefrost);
     document.getElementById('btn-rain').classList.toggle('on-blue', state.rainOn);
@@ -1546,6 +1601,26 @@
     document.getElementById('passenger-vent-tag').textContent = `❄ ${state.passengerTemp}°C · ${state.fanLevel}格`;
     updateFanAudio();
 
+    // T7 Lower Utility Shelf (Cupholders / Wireless Charger / 30-Color Ambient / Audio)
+    const cupBtn = document.getElementById('btn-cupholder');
+    cupBtn.classList.toggle('active', state.cupholderOut);
+    document.getElementById('cup-ico').textContent = state.cupholderOut ? '🧋' : '☕';
+    document.getElementById('cup-txt').textContent = state.cupholderOut ? '置杯架已彈出' : '彈出置杯架';
+
+    const wireBtn = document.getElementById('btn-wireless');
+    wireBtn.classList.toggle('charging', state.wirelessCharging);
+    document.getElementById('phone-ico').textContent = state.wirelessCharging ? '⚡' : '📱';
+    document.getElementById('phone-txt').textContent = state.wirelessCharging ? '無線充電中' : '無線充電座';
+
+    document.getElementById('ambient-txt').textContent = `氣氛燈 · ${AMBIENT_THEMES[state.ambientIdx].name}`;
+    document.getElementById('btn-audio-short').classList.toggle('active', state.engineOn && state.radioPlaying);
+    document.getElementById('audio-short-txt').textContent = state.engineOn && state.radioPlaying ? '音樂播放中' : '音樂播放';
+
+    // Passenger upper box & lower glovebox
+    const upperBtn = document.getElementById('upper-box-btn');
+    upperBtn.classList.toggle('open', state.upperBoxOpen);
+    document.getElementById('upper-box-txt').textContent = state.upperBoxOpen ? '🍪 上層零食盒已開' : '📦 上層置物盒';
+
     document.getElementById('sig-l').classList.toggle('active', state.engineOn && state.signal === 'L');
     document.getElementById('sig-r').classList.toggle('active', state.engineOn && state.signal === 'R');
     syncBlinkerTimer();
@@ -1555,14 +1630,14 @@
     const wiperNames = ['雨刷: 關', '雨刷: 慢', '雨刷: 快'];
     document.getElementById('stalk-status').textContent = state.washerActive ? '噴水清潔中!' : wiperNames[state.wiperMode];
     document.getElementById('stalk-down').classList.toggle('active', state.engineOn && state.wiperMode > 0);
-    const anyDoor = state.doorLeftOpen || state.doorRightOpen;
+    const anyDoor = state.doorLeftOpen || state.doorRightOpen || state.tailgateOpen;
     document.getElementById('cluster-sub').textContent =
       state.washerActive
         ? 'WASH'
         : state.wiperMode > 0
           ? `WIPER ${state.wiperMode}`
           : anyDoor
-            ? '滑門開啟'
+            ? '車門開啟'
             : (on ? `${state.driverTemp}°C` : 'MULTIVAN');
 
     document.getElementById('steering-wheel').style.transform = `rotate(${state.steerAngle}deg)`;
@@ -1570,9 +1645,8 @@
     document.getElementById('gb-sun').classList.toggle('active', state.sunglassesOn);
     document.getElementById('gb-flash').classList.toggle('active', state.flashlightOn);
 
-    document.getElementById('home-ac').textContent = on ? `${state.driverTemp}°C · ${state.fanLevel}格` : '已關閉';
-    document.getElementById('home-gear').textContent = `${state.gear} 檔`;
-    document.getElementById('home-engine').textContent = state.engineOn ? '已啟動' : '未點火';
+    document.getElementById('home-ac').textContent = on ? `${state.driverTemp}°C · ${state.fanLevel}格` : '空調關閉';
+    document.getElementById('home-engine').textContent = state.engineOn ? `已啟動 · ${state.gear} 檔` : '未點火 · P 檔';
     document.getElementById('nav-arrow').setAttribute('transform', `translate(150, 56) rotate(${state.steerAngle * 0.7})`);
 
     document.querySelectorAll('.screen-tab').forEach((t) => {
@@ -1609,24 +1683,70 @@
     return false;
   }
 
-  function toggleSlidingDoor(side) {
-    // Safety interlock: cannot open sliding doors while driving in D or R
-    const currentlyOpen = side === 'L' ? state.doorLeftOpen : state.doorRightOpen;
+  function toggleAutoClimate() {
+    if (!requireEngine('開啟空調')) return;
+    state.prevClimateBeforeDefrost = null;
+    state.autoStartedClimateByAC = false;
+    if (state.autoMode && state.climatePower && state.driverTemp === 23 && state.fanLevel === 2) {
+      state.climatePower = false;
+      state.autoMode = false;
+      state.acOn = false;
+      state.fanLevel = 0;
+      state.frontDefrost = false;
+      stopFanNodeNow();
+      playClick(460, 0.07, 0.16);
+      showToast('三區 Climatronic 空調已關閉');
+    } else {
+      state.climatePower = true;
+      state.autoMode = true;
+      state.acOn = true;
+      state.driverTemp = 23;
+      state.passengerTemp = 23;
+      state.fanLevel = 2;
+      state.screenTab = 'clima';
+      playChime([659.25, 880, 1174.66], 0.18);
+      showToast('❄ AUTO 三區空調開啟：23°C · 風量 2 格');
+    }
+    render();
+  }
+
+  function toggleElectricDoor(which) {
+    const currentlyOpen = which === 'L'
+      ? state.doorLeftOpen
+      : which === 'R'
+        ? state.doorRightOpen
+        : state.tailgateOpen;
     if (!currentlyOpen && state.engineOn && (state.gear === 'D' || state.gear === 'R')) {
       playLockedChime();
-      showToast('🔒 行車中安全鎖定！請先切回 P 檔才能開啟電動側滑門');
+      showToast('🔒 行車中安全鎖定！請先切回 P 檔才能開啟電動車門');
       return;
     }
-    if (side === 'L') {
+    if (which === 'L') {
       state.doorLeftOpen = !state.doorLeftOpen;
       playSlidingDoorSound(state.doorLeftOpen);
       showToast(state.doorLeftOpen ? '🚪 左側電動側滑門開啟中' : '🚪 左側電動側滑門已關妥');
-    } else {
+    } else if (which === 'R') {
       state.doorRightOpen = !state.doorRightOpen;
       playSlidingDoorSound(state.doorRightOpen);
       showToast(state.doorRightOpen ? '🚪 右側電動側滑門開啟中' : '🚪 右側電動側滑門已關妥');
+    } else {
+      state.tailgateOpen = !state.tailgateOpen;
+      playSlidingDoorSound(state.tailgateOpen);
+      showToast(state.tailgateOpen ? '⬆ 電動尾門緩緩升起開啟' : '⬇ 電動尾門已自動關閉');
     }
     state.screenTab = 'vehicle';
+    render();
+  }
+
+  function setDccMode(mode) {
+    if (!requireEngine('切換 DCC 駕駛模式')) return;
+    state.dccMode = mode;
+    playChime(
+      mode === 'sport' ? [587.3, 880] : mode === 'eco' ? [440, 659.25] : [523.25, 659.25],
+      0.15
+    );
+    const info = DCC_INFO[mode];
+    showToast(`DCC 模式：${info.label}（巡航 ${info.speed} km/h）`);
     render();
   }
 
@@ -1684,13 +1804,15 @@
       resizeCanvas();
     });
 
+    // Engine Start / Stop
     document.getElementById('btn-engine').addEventListener('click', () => {
       state.engineOn = !state.engineOn;
       if (state.engineOn) {
         playEngineStart();
-        showToast('🚐 Multivan 2.0 TSI 啟動！DSG 線傳排檔就緒');
+        showToast('🚐 Multivan T7 2.0 TSI 啟動！DSG 線傳排檔就緒');
       } else {
         state.gear = 'P';
+        state.epbOn = true;
         state.climatePower = false;
         state.autoMode = false;
         state.acOn = false;
@@ -1700,6 +1822,8 @@
         state.rearDefrost = false;
         state.prevClimateBeforeDefrost = null;
         state.autoStartedClimateByAC = false;
+        state.assistOn = false;
+        state.iqLightOn = false;
         state.signal = null;
         state.wiperMode = 0;
         state.autoWipeCount = 0;
@@ -1716,11 +1840,29 @@
         stopSprayNow();
         stopEngineHumNow();
         playClick(300, 0.16, 0.24);
-        showToast('引擎已熄火，所有系統已關閉並切回 P 檔');
+        showToast('引擎已熄火，電子手煞車已拉起並切回 P 檔');
       }
       render();
     });
 
+    // EPB Electronic Parking Brake
+    document.getElementById('btn-epb').addEventListener('click', () => {
+      if (!requireEngine('操作電子手煞車')) return;
+      state.epbOn = !state.epbOn;
+      playEpbServo(state.epbOn);
+      showToast(state.epbOn ? '🅿 EPB 電子手煞車已拉起（車輛駐停）' : 'EPB 電子手煞車已釋放');
+      render();
+    });
+
+    // Digital Cockpit Pro VIEW toggle
+    document.getElementById('cluster-view-btn').addEventListener('click', () => {
+      state.clusterDigitalView = !state.clusterDigitalView;
+      playClick(960, 0.045, 0.16);
+      showToast(state.clusterDigitalView ? '儀表 VIEW：大數字時速模式' : '儀表 VIEW：雙環指針模式');
+      render();
+    });
+
+    // Hazard
     document.getElementById('btn-hazard').addEventListener('click', () => {
       state.hazardOn = !state.hazardOn;
       playClick(760, 0.06, 0.2);
@@ -1728,58 +1870,54 @@
       render();
     });
 
-    document.getElementById('btn-auto').addEventListener('click', () => {
-      if (!requireEngine('開啟空調')) return;
-      state.prevClimateBeforeDefrost = null;
-      state.autoStartedClimateByAC = false;
-      if (state.autoMode && state.climatePower && state.driverTemp === 23 && state.fanLevel === 2) {
-        state.climatePower = false;
-        state.autoMode = false;
-        state.acOn = false;
-        state.fanLevel = 0;
-        state.frontDefrost = false;
-        stopFanNodeNow();
-        playClick(460, 0.07, 0.16);
-        showToast('Climatronic 空調已關閉');
-      } else {
-        state.climatePower = true;
-        state.autoMode = true;
-        state.acOn = true;
-        state.driverTemp = 23;
-        state.passengerTemp = 23;
-        state.fanLevel = 2;
-        playChime([659.25, 880, 1174.66], 0.18);
-        showToast('❄ AUTO 空調開啟：23°C · 風量 2 格');
-      }
+    // CLIMA shortcut & Home quick tiles
+    document.getElementById('btn-clima-key').addEventListener('click', () => {
+      state.screenTab = 'clima';
+      playClick(1040, 0.045, 0.16);
+      showToast('已開啟 Discover Pro 三區 Climatronic 空調介面');
+      render();
+    });
+    document.getElementById('tile-ac-quick').addEventListener('click', () => {
+      state.screenTab = 'clima';
+      playClick(1040, 0.045, 0.16);
+      render();
+    });
+    document.getElementById('tile-doors-quick').addEventListener('click', () => {
+      state.screenTab = 'vehicle';
+      playClick(1040, 0.045, 0.16);
       render();
     });
 
-    document.getElementById('btn-ac').addEventListener('click', () => {
-      if (!requireEngine('開啟冷氣')) return;
-      playClick(920, 0.055, 0.2);
-      if (!state.climatePower) {
-        state.climatePower = true;
-        state.acOn = true;
-        state.autoStartedClimateByAC = true;
-        if (state.fanLevel === 0) state.fanLevel = 2;
-      } else {
-        state.acOn = !state.acOn;
-        if (!state.acOn && state.autoStartedClimateByAC && !state.autoMode && !state.frontDefrost) {
-          state.climatePower = false;
-          state.fanLevel = 0;
-          state.autoStartedClimateByAC = false;
-          stopFanNodeNow();
-        }
-      }
-      showToast(state.acOn ? '❄ A/C 冷氣開啟' : 'A/C 冷氣關閉');
+    // AUTO climate (both shortcut strip & Climatronic screen button)
+    document.getElementById('btn-auto').addEventListener('click', toggleAutoClimate);
+    document.getElementById('btn-auto-screen').addEventListener('click', toggleAutoClimate);
+
+    // MODE shortcut key (cycles DCC modes) & DCC chips inside Vehicle tab
+    document.getElementById('btn-mode-key').addEventListener('click', () => {
+      if (!requireEngine('切換 DCC 駕駛模式')) return;
+      const nextIdx = (DCC_ORDER.indexOf(state.dccMode) + 1) % DCC_ORDER.length;
+      state.screenTab = 'vehicle';
+      setDccMode(DCC_ORDER[nextIdx]);
+    });
+    document.querySelectorAll('.dcc-chip').forEach((btn) => {
+      btn.addEventListener('click', () => setDccMode(btn.dataset.dcc));
+    });
+
+    // ASSIST shortcut key (IQ.Drive Travel Assist)
+    document.getElementById('btn-assist-key').addEventListener('click', () => {
+      if (!requireEngine('開啟 IQ.Drive 駕駛輔助')) return;
+      state.assistOn = !state.assistOn;
+      playChime(state.assistOn ? [587.3, 880] : [440], 0.14);
+      showToast(state.assistOn ? '🛣 IQ.Drive 車道維持輔助已啟動' : 'IQ.Drive 輔助已關閉');
       render();
     });
 
-    document.getElementById('btn-recirc').addEventListener('click', () => {
-      if (!requireEngine('切換循環')) return;
-      state.recirc = !state.recirc;
-      playClick(state.recirc ? 820 : 480, 0.05, 0.16);
-      showToast(state.recirc ? '車內循環開啟' : '車外空氣循環（已切換）');
+    // Far-Left VW Touch Lighting Panel
+    document.getElementById('btn-iqlight').addEventListener('click', () => {
+      if (!requireEngine('開啟 IQ.Light 頭燈')) return;
+      state.iqLightOn = !state.iqLightOn;
+      playClick(state.iqLightOn ? 920 : 520, 0.05, 0.18);
+      showToast(state.iqLightOn ? '💡 IQ.Light LED 矩陣頭燈已點亮' : 'IQ.Light 頭燈已關閉');
       render();
     });
 
@@ -1797,7 +1935,7 @@
         state.autoMode = false;
         if (state.fanLevel < 4) state.fanLevel = 4;
         playClick(860, 0.05, 0.18);
-        showToast('前擋除霧開啟（風量提升至 4 格以上）');
+        showToast('前擋除霧 MAX 開啟（風量提升至 4 格以上）');
       } else {
         const prev = state.prevClimateBeforeDefrost;
         state.prevClimateBeforeDefrost = null;
@@ -1841,39 +1979,34 @@
       render();
     });
 
-    document.getElementById('btn-audio-short').addEventListener('click', () => {
-      if (!requireEngine('開啟音響')) return;
-      state.screenTab = 'radio';
-      state.radioPlaying = !state.radioPlaying;
-      syncRadioTimer();
-      playClick(state.radioPlaying ? 960 : 480, 0.05, 0.16);
-      showToast(state.radioPlaying ? '🎵 Harman Kardon 音響播放中' : '音響已停止');
+    // Climatronic A/C, Recirc, Fan controls inside Discover Pro screen
+    document.getElementById('btn-ac').addEventListener('click', () => {
+      if (!requireEngine('開啟冷氣')) return;
+      playClick(920, 0.055, 0.2);
+      if (!state.climatePower) {
+        state.climatePower = true;
+        state.acOn = true;
+        state.autoStartedClimateByAC = true;
+        if (state.fanLevel === 0) state.fanLevel = 2;
+      } else {
+        state.acOn = !state.acOn;
+        if (!state.acOn && state.autoStartedClimateByAC && !state.autoMode && !state.frontDefrost) {
+          state.climatePower = false;
+          state.fanLevel = 0;
+          state.autoStartedClimateByAC = false;
+          stopFanNodeNow();
+        }
+      }
+      showToast(state.acOn ? '❄ A/C 冷氣開啟' : 'A/C 冷氣關閉');
       render();
     });
 
-    document.getElementById('temp-l-minus').addEventListener('click', () => {
-      if (!requireEngine('調整溫度')) return;
-      state.climatePower = true; state.autoMode = false;
-      state.driverTemp = Math.max(16, state.driverTemp - 1);
-      playClick(700, 0.045, 0.18); render();
-    });
-    document.getElementById('temp-l-plus').addEventListener('click', () => {
-      if (!requireEngine('調整溫度')) return;
-      state.climatePower = true; state.autoMode = false;
-      state.driverTemp = Math.min(28, state.driverTemp + 1);
-      playClick(940, 0.045, 0.18); render();
-    });
-    document.getElementById('temp-r-minus').addEventListener('click', () => {
-      if (!requireEngine('調整溫度')) return;
-      state.climatePower = true; state.autoMode = false;
-      state.passengerTemp = Math.max(16, state.passengerTemp - 1);
-      playClick(700, 0.045, 0.18); render();
-    });
-    document.getElementById('temp-r-plus').addEventListener('click', () => {
-      if (!requireEngine('調整溫度')) return;
-      state.climatePower = true; state.autoMode = false;
-      state.passengerTemp = Math.min(28, state.passengerTemp + 1);
-      playClick(940, 0.045, 0.18); render();
+    document.getElementById('btn-recirc').addEventListener('click', () => {
+      if (!requireEngine('切換循環')) return;
+      state.recirc = !state.recirc;
+      playClick(state.recirc ? 820 : 480, 0.05, 0.16);
+      showToast(state.recirc ? 'Air Care 車內空氣循環開啟' : '車外空氣循環（已切換）');
+      render();
     });
 
     document.getElementById('fan-minus').addEventListener('click', () => {
@@ -1900,7 +2033,66 @@
       render();
     });
 
-    document.querySelectorAll('.gear-pill').forEach((btn) => {
+    // VW Touch Slider Bar (Temperature Left / Volume / Temperature Right)
+    document.getElementById('temp-l-minus').addEventListener('click', () => {
+      if (!requireEngine('調整溫度')) return;
+      state.climatePower = true; state.autoMode = false;
+      if (state.fanLevel === 0) state.fanLevel = 2;
+      state.driverTemp = Math.max(16, state.driverTemp - 1);
+      state.screenTab = 'clima';
+      playClick(700, 0.045, 0.18); render();
+    });
+    document.getElementById('temp-l-plus').addEventListener('click', () => {
+      if (!requireEngine('調整溫度')) return;
+      state.climatePower = true; state.autoMode = false;
+      if (state.fanLevel === 0) state.fanLevel = 2;
+      state.driverTemp = Math.min(28, state.driverTemp + 1);
+      state.screenTab = 'clima';
+      playClick(940, 0.045, 0.18); render();
+    });
+    document.getElementById('temp-r-minus').addEventListener('click', () => {
+      if (!requireEngine('調整溫度')) return;
+      state.climatePower = true; state.autoMode = false;
+      if (state.fanLevel === 0) state.fanLevel = 2;
+      state.passengerTemp = Math.max(16, state.passengerTemp - 1);
+      state.screenTab = 'clima';
+      playClick(700, 0.045, 0.18); render();
+    });
+    document.getElementById('temp-r-plus').addEventListener('click', () => {
+      if (!requireEngine('調整溫度')) return;
+      state.climatePower = true; state.autoMode = false;
+      if (state.fanLevel === 0) state.fanLevel = 2;
+      state.passengerTemp = Math.min(28, state.passengerTemp + 1);
+      state.screenTab = 'clima';
+      playClick(940, 0.045, 0.18); render();
+    });
+
+    document.getElementById('vol-minus').addEventListener('click', () => {
+      state.masterVol = Math.max(0.1, +(state.masterVol - 0.15).toFixed(2));
+      applyMasterVolume();
+      playClick(620, 0.04, 0.16);
+      showToast(`🔊 音量：${Math.round(state.masterVol * 100)}%`);
+      render();
+    });
+    document.getElementById('vol-plus').addEventListener('click', () => {
+      state.masterVol = Math.min(1.0, +(state.masterVol + 0.15).toFixed(2));
+      applyMasterVolume();
+      playClick(980, 0.04, 0.16);
+      showToast(`🔊 音量：${Math.round(state.masterVol * 100)}%`);
+      render();
+    });
+    document.getElementById('vol-track').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const frac = Math.max(0.1, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.masterVol = +frac.toFixed(2);
+      applyMasterVolume();
+      playClick(820, 0.04, 0.16);
+      showToast(`🔊 音量：${Math.round(state.masterVol * 100)}%`);
+      render();
+    });
+
+    // Screen-Left DSG Shift-by-Wire Selector (P / R / N / D)
+    document.querySelectorAll('.dsg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextGear = btn.dataset.gear;
         if (!state.engineOn) {
@@ -1911,55 +2103,88 @@
           requireEngine(`打入 ${nextGear} 檔開車`);
           return;
         }
-        // Multivan safety: auto-close open electric sliding doors before shifting into D or R
         let autoClosedDoors = false;
-        if ((nextGear === 'D' || nextGear === 'R') && (state.doorLeftOpen || state.doorRightOpen)) {
+        if ((nextGear === 'D' || nextGear === 'R') && (state.doorLeftOpen || state.doorRightOpen || state.tailgateOpen)) {
           state.doorLeftOpen = false;
           state.doorRightOpen = false;
+          state.tailgateOpen = false;
           autoClosedDoors = true;
           playSlidingDoorSound(false);
         } else {
           playClick(560, 0.07, 0.22);
         }
         state.gear = nextGear;
+        if (nextGear === 'D' || nextGear === 'R') {
+          if (state.epbOn) {
+            state.epbOn = false;
+            playEpbServo(false);
+          }
+        } else if (nextGear === 'P') {
+          if (!state.epbOn) {
+            state.epbOn = true;
+            playEpbServo(true);
+          }
+        }
         if (state.gear === 'R') {
           state.screenTab = 'camera';
-          showToast(autoClosedDoors ? '🚪 滑門已自動關閉 · 切入 R 檔倒車顯影' : '已切換到 R 倒車檔 · 倒車顯影啟動');
+          showToast(autoClosedDoors ? '🚪 車門已自動關閉 · 切入 R 檔倒車顯影' : '已切換到 R 倒車檔 · Rear Assist 啟動');
         } else if (state.gear === 'D') {
-          showToast(autoClosedDoors ? '🚪 滑門已自動關閉 · D 檔出發囉！' : `已切換到 D 前進檔（${DCC_INFO[state.dccMode].label}），出發囉！`);
+          showToast(autoClosedDoors ? '🚪 車門已自動關閉 · 電子手煞已釋放，出發！' : `DSG 切入 D 檔（${DCC_INFO[state.dccMode].label}），出發囉！`);
         } else if (state.gear === 'N') {
-          showToast('已切換到 N 空檔');
+          showToast('DSG 已切換到 N 空檔');
         } else {
-          showToast('已切回 P 駐車檔');
+          showToast('DSG 已切回 P 駐車檔並自動拉起電子手煞車');
         }
         render();
       });
     });
 
-    // Power Sliding Door buttons & interactive top-down diagram
-    document.getElementById('btn-door-l').addEventListener('click', () => toggleSlidingDoor('L'));
-    document.getElementById('btn-door-r').addEventListener('click', () => toggleSlidingDoor('R'));
+    // Screen-Right Electric Doors & Tailgate + Interactive Top-Down Van Diagram
+    document.getElementById('btn-door-l').addEventListener('click', () => toggleElectricDoor('L'));
+    document.getElementById('btn-door-r').addEventListener('click', () => toggleElectricDoor('R'));
+    document.getElementById('btn-tailgate').addEventListener('click', () => toggleElectricDoor('T'));
     document.getElementById('van-diagram-box').addEventListener('click', (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
       const relY = (e.clientY - rect.top) / rect.height;
-      toggleSlidingDoor(relY < 0.5 ? 'L' : 'R');
+      if (relX < 0.28) toggleElectricDoor('T');
+      else toggleElectricDoor(relY < 0.5 ? 'L' : 'R');
     });
 
-    // DCC Drive Modes (Eco / Comfort / Sport)
-    document.querySelectorAll('.dcc-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!requireEngine('切換 DCC 駕駛模式')) return;
-        state.dccMode = btn.dataset.dcc;
-        playChime(
-          state.dccMode === 'sport' ? [587.3, 880] : state.dccMode === 'eco' ? [440, 659.25] : [523.25, 659.25],
-          0.15
-        );
-        const info = DCC_INFO[state.dccMode];
-        showToast(`DCC 模式：${info.label}（巡航 ${info.speed} km/h）`);
-        render();
-      });
+    // T7 Lower Utility Shelf (Cupholders / Wireless Charger / 30-Color Ambient / Audio)
+    document.getElementById('btn-cupholder').addEventListener('click', () => {
+      state.cupholderOut = !state.cupholderOut;
+      playGloveboxSound(state.cupholderOut);
+      showToast(state.cupholderOut ? '🧋 隱藏式雙置杯架已彈出！珍奶＆果汁就位' : '☕ 置杯架已優雅收折');
+      render();
     });
 
+    document.getElementById('btn-wireless').addEventListener('click', () => {
+      state.wirelessCharging = !state.wirelessCharging;
+      if (state.wirelessCharging) playChime([659.25, 987.77], 0.14);
+      else playClick(480, 0.05, 0.16);
+      showToast(state.wirelessCharging ? '⚡ 手機放上充電座 · 無線快充中' : '📱 已拿起手機');
+      render();
+    });
+
+    document.getElementById('btn-ambient').addEventListener('click', () => {
+      state.ambientIdx = (state.ambientIdx + 1) % AMBIENT_THEMES.length;
+      playClick(920, 0.05, 0.16);
+      showToast(`🌈 30 色座艙氣氛燈已切換：${AMBIENT_THEMES[state.ambientIdx].name}`);
+      render();
+    });
+
+    document.getElementById('btn-audio-short').addEventListener('click', () => {
+      if (!requireEngine('開啟音響')) return;
+      state.screenTab = 'radio';
+      state.radioPlaying = !state.radioPlaying;
+      syncRadioTimer();
+      playClick(state.radioPlaying ? 960 : 480, 0.05, 0.16);
+      showToast(state.radioPlaying ? '🎵 Harman Kardon 音響播放中' : '音響已停止');
+      render();
+    });
+
+    // Discover Pro Screen Tabs
     document.querySelectorAll('.screen-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         state.screenTab = tab.dataset.tab;
@@ -1983,6 +2208,7 @@
       render();
     });
 
+    // Turn signals
     document.getElementById('sig-l').addEventListener('click', () => {
       if (!requireEngine('開啟左轉燈')) return;
       state.signal = state.signal === 'L' ? null : 'L';
@@ -1998,6 +2224,7 @@
       render();
     });
 
+    // Wiper / Washer Stalk
     document.getElementById('stalk-up').addEventListener('click', triggerWasherUp);
     document.getElementById('stalk-down').addEventListener('click', triggerWiperDown);
 
@@ -2014,6 +2241,7 @@
       stalkBox.addEventListener(ev, () => { stalkStartY = null; });
     });
 
+    // Steering Wheel Drag + VW Horn
     const wheel = document.getElementById('steering-wheel');
     let dragStartX = null;
     let startAngle = 0;
@@ -2047,16 +2275,24 @@
       showToast('📢 叭叭！（Volkswagen 雙音喇叭）');
     });
 
+    // Passenger Double-Layer Storage (Upper Dash Box + Lower Glovebox Toys)
+    document.getElementById('upper-box-btn').addEventListener('click', () => {
+      state.upperBoxOpen = !state.upperBoxOpen;
+      playGloveboxSound(state.upperBoxOpen);
+      showToast(state.upperBoxOpen ? '🍪 上層木紋置物盒打開！裡面藏著出遊小餅乾' : '📦 上層置物盒已蓋妥');
+      render();
+    });
+
     document.getElementById('glovebox-open-btn').addEventListener('click', () => {
       state.gloveboxOpen = true;
       playGloveboxSound(true);
-      showToast('手套箱已打開！點裡面的寶貝看看');
+      showToast('下層手套箱已打開！點裡面的寶貝看看');
       render();
     });
     document.getElementById('glovebox-close-btn').addEventListener('click', () => {
       state.gloveboxOpen = false;
       playGloveboxSound(false);
-      showToast('手套箱已關上');
+      showToast('下層手套箱已關上');
       render();
     });
 

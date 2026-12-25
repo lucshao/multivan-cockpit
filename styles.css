@@ -1,4 +1,4 @@
-/* 2024 Volkswagen Multivan (T7) Pure White LHD — Unified Cockpit (1/3 Windshield : 2/3 Dashboard) */
+/* 2024 Volkswagen Multivan (T7) Pure White LHD — Authentic T7 Digital Cockpit & Discover Pro Layout */
 :root {
   --bg: #070b12;
   --cabin-dark: #0e131b;
@@ -12,25 +12,19 @@
   --danger-red: #ff3b30;
   --red-glow: rgba(255, 59, 48, 0.65);
   --ambient-color: #38b6ff;
-  --ambient-glow: rgba(56, 182, 255, 0.45);
+  --ambient-glow: rgba(56, 182, 255, 0.52);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 
-/* Dynamic 30-color style VW cabin ambient accent per DCC mode */
-.cockpit-unified.dcc-eco {
-  --ambient-color: #22d37a;
-  --ambient-glow: rgba(34, 211, 122, 0.48);
-}
-.cockpit-unified.dcc-comfort {
-  --ambient-color: #38b6ff;
-  --ambient-glow: rgba(56, 182, 255, 0.48);
-}
-.cockpit-unified.dcc-sport {
-  --ambient-color: #ff453a;
-  --ambient-glow: rgba(255, 69, 58, 0.52);
-}
+/* 30-Color Style VW Cabin Ambient Lighting Themes */
+.cockpit-unified.ambient-blue   { --ambient-color: #38b6ff; --ambient-glow: rgba(56, 182, 255, 0.55); }
+.cockpit-unified.ambient-green  { --ambient-color: #22d37a; --ambient-glow: rgba(34, 211, 122, 0.55); }
+.cockpit-unified.ambient-red    { --ambient-color: #ff453a; --ambient-glow: rgba(255, 69, 58, 0.55); }
+.cockpit-unified.ambient-amber  { --ambient-color: #ffab2e; --ambient-glow: rgba(255, 171, 46, 0.55); }
+.cockpit-unified.ambient-purple { --ambient-color: #b46cff; --ambient-glow: rgba(180, 108, 255, 0.55); }
+.cockpit-unified.ambient-white  { --ambient-color: #e8f2ff; --ambient-glow: rgba(232, 242, 255, 0.52); }
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -130,26 +124,33 @@ html, body {
   box-shadow: 0 0 8px var(--vw-green);
 }
 
-/* Floating Power Sliding Door Indicators on Left/Right Windshield Edges */
+/* Floating Power Sliding Door & Tailgate Indicators */
 .door-hud {
   position: absolute;
   top: 32px;
   z-index: 62;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(8, 16, 28, 0.86);
-  border: 1.5px solid var(--vw-blue);
-  color: #d6f3ff;
+  background: rgba(8, 16, 28, 0.88);
+  border: 1.5px solid var(--amber);
+  color: #ffe9c2;
   font-size: 10.5px;
   font-weight: 800;
   pointer-events: none;
   opacity: 0;
   transform: translateY(-6px);
   transition: opacity 0.25s, transform 0.25s;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 12px var(--vw-blue-glow);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 12px var(--amber-glow);
 }
 .door-hud-l { left: max(12px, var(--safe-l)); }
 .door-hud-r { right: max(12px, var(--safe-r)); }
+.door-hud-tail {
+  top: 6px;
+  right: max(12px, var(--safe-r));
+  border-color: var(--vw-blue);
+  color: #dcf4ff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 12px var(--vw-blue-glow);
+}
 .door-hud.open { opacity: 1; transform: translateY(0); }
 
 .hud-toast {
@@ -159,7 +160,7 @@ html, body {
   transform: translateX(-50%) translateY(-6px);
   z-index: 70;
   background: rgba(10, 15, 24, 0.94);
-  border: 1px solid rgba(56, 182, 255, 0.65);
+  border: 1px solid rgba(56, 182, 255, 0.68);
   color: #e2f5ff;
   padding: 5px 14px;
   border-radius: 999px;
@@ -204,7 +205,43 @@ html, body {
   transition: transform 0.25s ease-out;
 }
 
-/* Pure White exterior edge fading into dark titanium A-pillars */
+/* IQ.Light Matrix LED Headlight Beam */
+.iq-light-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background:
+    radial-gradient(ellipse 34% 48% at 28% 72%, rgba(210, 240, 255, 0.42), transparent 72%),
+    radial-gradient(ellipse 34% 48% at 72% 72%, rgba(210, 240, 255, 0.42), transparent 72%);
+  mix-blend-mode: screen;
+}
+.iq-light-beam.on { opacity: 1; }
+
+/* IQ.Drive Travel Assist Glowing Lane Guides */
+.iq-lane-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.iq-lane-overlay.on { opacity: 1; }
+.lane-guide {
+  position: absolute;
+  bottom: 38%;
+  height: 38%;
+  width: 3px;
+  background: linear-gradient(180deg, rgba(34, 211, 122, 0.05), rgba(34, 211, 122, 0.88));
+  box-shadow: 0 0 12px rgba(34, 211, 122, 0.8);
+  border-radius: 99px;
+}
+.lane-guide.lane-l { left: 38%; transform: skewX(-42deg); }
+.lane-guide.lane-r { right: 36%; transform: skewX(38deg); }
+
 .pillar-left, .pillar-right {
   position: absolute;
   top: 0;
@@ -267,8 +304,8 @@ html, body {
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 15%;
-  min-width: 96px;
+  width: 16%;
+  min-width: 102px;
   height: 17px;
   background: linear-gradient(180deg, #090c12, #1b222c);
   border-radius: 0 0 10px 10px;
@@ -279,8 +316,8 @@ html, body {
   align-items: center;
   justify-content: center;
   font-size: 8px;
-  letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 #road-canvas {
@@ -301,7 +338,7 @@ html, body {
   pointer-events: none;
 }
 
-/* Thin cowl seam with subtle Pure White edge & live VW ambient light strip */
+/* Cowl seam with 30-color VW cabin ambient LED strip */
 .dash-cowl {
   position: relative;
   flex: 0 0 5px;
@@ -313,18 +350,18 @@ html, body {
 .dash-cowl::after {
   content: "";
   position: absolute;
-  left: 6%;
-  right: 6%;
+  left: 3%;
+  right: 3%;
   bottom: 0;
-  height: 1.8px;
-  background: linear-gradient(90deg, transparent, var(--ambient-color), transparent);
-  opacity: 0.85;
-  box-shadow: 0 0 8px var(--ambient-glow);
+  height: 2.2px;
+  background: linear-gradient(90deg, transparent, var(--ambient-color), var(--ambient-color), transparent);
+  opacity: 0.92;
+  box-shadow: 0 0 10px var(--ambient-glow);
   transition: background 0.35s, box-shadow 0.35s, opacity 0.35s;
 }
-.cockpit-unified.engine-off .dash-cowl::after { opacity: 0.18; }
+.cockpit-unified.engine-off .dash-cowl::after { opacity: 0.22; }
 
-/* BOTTOM 2/3: Seamless Dashboard Deck */
+/* BOTTOM 2/3: Seamless T7 Dashboard Deck */
 .dashboard-deck {
   position: relative;
   flex: 1;
@@ -344,15 +381,15 @@ html, body {
   height: 100%;
   overflow: hidden;
 }
-.zone-driver { flex: 0 0 28%; z-index: 3; }
+.zone-driver { flex: 0 0 30%; z-index: 3; }
 .zone-center {
   flex: 0 0 46%;
   z-index: 4;
   display: flex;
   flex-direction: column;
-  padding: 6px 8px 7px;
+  padding: 5px 7px 6px;
 }
-.zone-passenger { flex: 0 0 26%; z-index: 2; }
+.zone-passenger { flex: 0 0 24%; z-index: 2; }
 
 .zone-bg {
   position: absolute;
@@ -385,55 +422,61 @@ html, body {
 }
 
 /* =========================================================
-   DRIVER ZONE (Left 28%): Digital Cockpit Pro + Signals + Stalk + VW Wheel
+   DRIVER ZONE (Left 30%):
+   - 10.25" Digital Cockpit Pro (with VIEW switch)
+   - Enlarged Turn Signals below cluster
+   - Far-Left VW Touch Lighting Panel
+   - 2024 VW Flat-Bottom Steering Wheel
+   - Right Wiper / Washer Stalk
    ========================================================= */
 .driver-cluster {
   position: absolute;
-  top: 4%;
-  left: 7%;
-  width: 86%;
+  top: 3%;
+  left: 6%;
+  width: 88%;
   height: 31%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: 13px;
-  background: radial-gradient(circle at 50% 55%, rgba(12, 22, 36, 0.95), rgba(4, 8, 14, 0.98));
-  border: 1.5px solid rgba(110, 185, 240, 0.28);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95), 0 0 10px rgba(56, 182, 255, 0.14);
+  background: radial-gradient(circle at 50% 55%, rgba(12, 22, 36, 0.96), rgba(4, 8, 14, 0.98));
+  border: 1.5px solid color-mix(in srgb, var(--ambient-color) 48%, rgba(255, 255, 255, 0.2));
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95), 0 0 10px var(--ambient-glow);
   z-index: 14;
   overflow: visible;
+  transition: border-color 0.35s, box-shadow 0.35s;
 }
 .gauge-slot {
   position: relative;
-  width: 39%;
-  max-width: 84px;
+  width: 35%;
+  max-width: 82px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity 0.25s, transform 0.25s;
 }
+.driver-cluster.view-digital .gauge-slot { opacity: 0.26; transform: scale(0.84); }
 .gauge {
   position: relative;
   width: 100%;
-  max-width: 78px;
+  max-width: 74px;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1.5px solid rgba(56, 182, 255, 0.56);
+  border: 1.5px solid var(--ambient-color);
   background: radial-gradient(circle, #0a121d 54%, #112236 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: inset 0 0 10px rgba(56, 182, 255, 0.22);
+  transition: border-color 0.35s;
 }
 .gauge-ring {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(155, 220, 255, 0.42);
-  transition: border-color 0.35s;
+  border: 1.5px dashed rgba(175, 225, 255, 0.42);
 }
-.cockpit-unified.dcc-sport .gauge { border-color: rgba(255, 82, 74, 0.65); }
-.cockpit-unified.dcc-eco .gauge { border-color: rgba(34, 211, 122, 0.62); }
 .gauge-needle {
   position: absolute;
   bottom: 50%;
@@ -448,24 +491,48 @@ html, body {
   box-shadow: 0 0 6px rgba(255, 69, 58, 0.75);
 }
 .gauge-hub { width: 7px; height: 7px; border-radius: 50%; background: #dbe8f6; z-index: 2; }
-.gauge-label { position: absolute; bottom: 13%; font-size: 7.5px; color: rgba(215, 238, 255, 0.84); font-weight: 700; }
-.cluster-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 22%; }
-.blinkers { display: flex; gap: 6px; font-size: 12px; color: rgba(34, 211, 122, 0.16); }
+.gauge-label { position: absolute; bottom: 13%; font-size: 7px; color: rgba(215, 238, 255, 0.84); font-weight: 700; }
+
+.cluster-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 30%;
+  cursor: pointer;
+}
+.blinkers { display: flex; align-items: center; gap: 4px; font-size: 11px; color: rgba(34, 211, 122, 0.16); }
 .blinkers .blinker.active { color: var(--vw-green); text-shadow: 0 0 8px var(--vw-green); }
-.cluster-gear { font-size: 16px; font-weight: 800; color: #f4f9ff; line-height: 1; }
+.cluster-epb {
+  font-size: 8px;
+  font-weight: 800;
+  color: rgba(255, 70, 62, 0.18);
+  transition: color 0.2s, text-shadow 0.2s;
+}
+.cluster-epb.on { color: #ff4f45; text-shadow: 0 0 7px rgba(255, 59, 48, 0.85); }
+.cluster-gear { font-size: 15px; font-weight: 800; color: #f4f9ff; line-height: 1; }
+.cluster-speed-dig {
+  display: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ambient-color);
+  font-variant-numeric: tabular-nums;
+}
+.driver-cluster.view-digital .cluster-speed-dig { display: block; }
 .cluster-sub { font-size: 7px; color: var(--ambient-color); letter-spacing: 0.04em; white-space: nowrap; font-weight: 700; }
 
-/* Enlarged Turn Signal Switches cleanly BELOW the left/right circular gauges (zero overlap) */
+/* Enlarged Turn Signal Switches cleanly BELOW left/right circular gauges */
 .signal-btn {
   position: absolute;
-  top: calc(100% + 9px);
-  width: 66px;
-  height: 48px;
-  border-radius: 12px;
+  top: calc(100% + 7px);
+  width: 62px;
+  height: 44px;
+  border-radius: 11px;
   border: 1.5px solid rgba(255, 255, 255, 0.34);
   background: linear-gradient(180deg, #323c48, #161b22);
   color: #e8eff8;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -475,8 +542,8 @@ html, body {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: transform 0.1s, border-color 0.15s, background 0.15s, opacity 0.25s;
 }
-.signal-corner-l { left: 2px; }
-.signal-corner-r { right: 2px; }
+.signal-corner-l { left: 0; }
+.signal-corner-r { right: 0; }
 .signal-btn:active { transform: scale(0.93); }
 .signal-btn.active {
   background: linear-gradient(180deg, rgba(34, 211, 122, 0.44), rgba(14, 122, 68, 0.58));
@@ -485,13 +552,62 @@ html, body {
   box-shadow: 0 0 16px rgba(34, 211, 122, 0.68);
 }
 
-/* Interactive 2024 VW Flat-Bottom Steering Wheel with VW Emblem */
+/* Authentic T7 Far-Left VW Capacitive Lighting & Defrost Touch Panel */
+.vw-light-panel {
+  position: absolute;
+  left: 2%;
+  bottom: 6%;
+  z-index: 15;
+  width: 78px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(10, 15, 24, 0.92);
+  border: 1.5px solid rgba(155, 198, 235, 0.42);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72);
+}
+.lt-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, #2b3440, #141921);
+  color: #d7e3f0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.05;
+  padding: 5px 1px;
+  min-height: 40px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+.lt-btn span { font-size: 8px; color: #b7c8da; }
+.lt-btn:active { transform: scale(0.92); }
+.lt-btn.on-blue {
+  border-color: var(--vw-blue);
+  background: linear-gradient(180deg, rgba(56, 182, 255, 0.34), rgba(14, 96, 154, 0.45));
+  color: #e4f7ff;
+  box-shadow: 0 0 10px rgba(56, 182, 255, 0.38);
+}
+.lt-btn.on-amber {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, rgba(255, 171, 46, 0.34), rgba(150, 88, 10, 0.45));
+  color: #ffe8c2;
+  box-shadow: 0 0 10px rgba(255, 171, 46, 0.38);
+}
+
+/* Interactive 2024 VW Flat-Bottom Steering Wheel */
 .steering-wrap {
   position: absolute;
-  bottom: -10%;
-  left: 46%;
-  width: 68%;
-  max-width: 245px;
+  bottom: -11%;
+  left: 49%;
+  width: 60%;
+  max-width: 220px;
   aspect-ratio: 1;
   transform: translateX(-50%);
   z-index: 7;
@@ -534,25 +650,21 @@ html, body {
   transition: transform 0.1s, box-shadow 0.15s;
 }
 .horn-hotspot:active { transform: scale(0.91); box-shadow: 0 0 18px var(--vw-blue-glow); }
-.vw-emblem {
-  width: 100%;
-  height: 100%;
-  filter: none !important;
-}
+.vw-emblem { width: 100%; height: 100%; filter: none !important; }
 
-/* Big Finger-Friendly Wiper / Washer Stalk */
+/* Wiper / Washer Stalk Assembly (Bottom-Right of Driver Zone) */
 .stalk-assembly {
   position: absolute;
   right: 2%;
-  bottom: 9%;
+  bottom: 6%;
   z-index: 15;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  width: 90px;
-  padding: 6px 5px 7px;
-  border-radius: 14px;
+  gap: 4px;
+  width: 82px;
+  padding: 5px 5px 6px;
+  border-radius: 13px;
   background: rgba(10, 15, 24, 0.92);
   border: 1.5px solid rgba(56, 182, 255, 0.65);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), 0 0 12px rgba(56, 182, 255, 0.22);
@@ -560,12 +672,12 @@ html, body {
 }
 .stalk-btn {
   width: 100%;
-  min-height: 42px;
-  border-radius: 10px;
+  min-height: 38px;
+  border-radius: 9px;
   border: 1.5px solid rgba(255, 255, 255, 0.26);
   background: linear-gradient(180deg, #323b47 0%, #1a2028 100%);
   color: #f2f7ff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -584,11 +696,11 @@ html, body {
   border-color: #ffd083;
   color: #fff;
 }
-.stalk-lever-visual { position: relative; width: 100%; height: 22px; display: flex; align-items: center; justify-content: center; }
+.stalk-lever-visual { position: relative; width: 100%; height: 18px; display: flex; align-items: center; justify-content: center; }
 .stalk-arm {
-  width: 58px;
-  height: 12px;
-  border-radius: 6px 10px 10px 6px;
+  width: 52px;
+  height: 10px;
+  border-radius: 5px 9px 9px 5px;
   background: linear-gradient(180deg, #525c69 0%, #20252c 55%, #11151a 100%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   transform-origin: left center;
@@ -598,13 +710,13 @@ html, body {
   justify-content: flex-end;
   padding-right: 4px;
 }
-.stalk-arm::after { content: ""; width: 8px; height: 5px; border-radius: 2px; background: #9aa7b5; }
+.stalk-arm::after { content: ""; width: 7px; height: 4px; border-radius: 2px; background: #9aa7b5; }
 .stalk-arm.flick-up { transform: rotate(-28deg); }
 .stalk-arm.flick-down { transform: rotate(22deg); }
-.stalk-status { font-size: 9.5px; color: #9edcff; font-weight: 700; text-align: center; line-height: 1.1; }
+.stalk-status { font-size: 9px; color: #9edcff; font-weight: 700; text-align: center; line-height: 1.1; }
 
 /* =========================================================
-   CENTER ZONE (46%): Discover Pro Display + BIG VW Controls
+   CENTER ZONE (46%): AUTHENTIC 2024 T7 MULTIVAN CONSOLE
    ========================================================= */
 .console-inner {
   position: relative;
@@ -613,20 +725,80 @@ html, body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 1%;
+  gap: 5px;
 }
 
-/* 10" VW Discover Pro Infotainment Display */
+/* ROW 1: Continuous Piano-Black T7 Digital Island
+   [Left DSG Shift-by-Wire] + [Big 10" Discover Pro Screen] + [Right Electric Doors/Tailgate] */
+.t7-glass-island {
+  flex: 2.35;
+  min-height: 112px;
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #10151e 0%, #070a10 100%);
+  border: 1.5px solid rgba(165, 200, 232, 0.34);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Left Bezel: Dashboard-mounted DSG Shift-by-Wire (P / R / N / D) */
+.t7-shifter-bay {
+  flex: 0 0 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1b222d, #0d1118);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.t7-shifter-bay.active {
+  border-color: color-mix(in srgb, var(--ambient-color) 65%, transparent);
+  box-shadow: inset 0 0 10px rgba(56, 182, 255, 0.14);
+}
+.dsg-header {
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: #8ea5bd;
+  line-height: 1;
+  padding: 1px 0;
+}
+.t7-shifter-bay.active .dsg-header { color: var(--ambient-color); }
+.dsg-btn {
+  flex: 1;
+  min-height: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #2c3542, #151a22);
+  color: #a9b8ca;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.08s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+.dsg-btn:active { transform: scale(0.92); }
+.dsg-btn.active {
+  background: linear-gradient(180deg, rgba(56, 182, 255, 0.42), rgba(14, 96, 158, 0.58));
+  border-color: #8ee0ff;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(56, 182, 255, 0.48);
+}
+
+/* Center: Large 10" Discover Pro Touchscreen */
 .discover-screen {
   position: relative;
-  flex: 0 0 36%;
-  min-height: 76px;
-  border-radius: 9px;
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px;
   overflow: hidden;
-  background: linear-gradient(180deg, #0d1828 0%, #070d16 100%);
-  border: 1.5px solid rgba(160, 204, 240, 0.44);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85), 0 0 12px rgba(56, 182, 255, 0.12);
+  background: linear-gradient(180deg, #0d192b 0%, #060c15 100%);
+  border: 1px solid rgba(155, 200, 238, 0.35);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
   display: flex;
   flex-direction: column;
 }
@@ -637,35 +809,110 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 6px;
+  padding: 5px 6px;
   overflow: hidden;
 }
 .screen-pane { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; gap: 6px; }
 .screen-pane.active { display: flex; }
 
-.home-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+/* Home MIB3 Tiles */
+.home-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .home-tile {
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(140, 195, 240, 0.16);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(140, 195, 240, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1px 3px;
+  gap: 3px;
+  padding: 4px;
   text-align: center;
+  color: inherit;
 }
-.home-tile .big { font-size: 13px; font-weight: 700; color: #f6fbff; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile-action { cursor: pointer; transition: transform 0.1s, border-color 0.15s; }
+.tile-action:active { transform: scale(0.95); border-color: var(--vw-blue); }
+.home-tile .big { font-size: 13.5px; font-weight: 800; color: #f6fbff; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .home-tile .sm { font-size: 8.5px; color: #94acc6; }
 
-.nav-map { position: relative; width: 100%; height: 100%; border-radius: 5px; background: #0b1f2e; overflow: hidden; }
-.nav-map svg { width: 100%; height: 100%; }
-.nav-badge { position: absolute; top: 2px; left: 5px; font-size: 8px; background: rgba(8, 12, 18, 0.82); padding: 1px 5px; border-radius: 4px; color: #8ee7ff; }
+/* 3-Zone Climatronic Touchscreen Pane */
+.clima-pane { flex-direction: column; justify-content: space-between; gap: 5px; padding: 2px 3px; }
+.clima-top-row {
+  width: 100%;
+  flex: 1.1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(5, 11, 20, 0.78);
+  border: 1px solid rgba(90, 165, 220, 0.35);
+}
+.clima-zone-readout { display: flex; flex-direction: column; align-items: center; line-height: 1.05; min-width: 36px; }
+.cz-lbl { font-size: 7.5px; color: #8da5be; font-weight: 700; }
+.cz-val { font-size: 14px; font-weight: 800; color: #d6f1ff; font-variant-numeric: tabular-nums; }
+.cz-val.off { color: #3b4754; }
+.clima-fan-block { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.clima-badges { display: flex; gap: 4px; }
+.lcd-badge { font-size: 7.5px; font-weight: 800; padding: 1.5px 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); color: #4d5a68; }
+.lcd-badge.auto-on { background: rgba(255, 171, 46, 0.28); color: var(--amber); }
+.lcd-badge.ac-on { background: rgba(56, 182, 255, 0.26); color: var(--vw-blue); }
+.lcd-badge.recirc-on { background: rgba(34, 211, 122, 0.24); color: var(--vw-green); }
 
-.radio-pane { width: 100%; justify-content: space-between; padding: 0 6px; }
-.radio-info { display: flex; flex-direction: column; gap: 1px; }
-.radio-station { font-size: 12px; font-weight: 700; color: #c7ecff; }
-.radio-sub { font-size: 8.5px; color: #8fa4b8; }
+.fan-bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.fan-bar { width: 6px; border-radius: 1.5px; background: #222e3c; transition: background 0.2s, box-shadow 0.2s; }
+.fan-bar:nth-child(1) { height: 5px; }
+.fan-bar:nth-child(2) { height: 7px; }
+.fan-bar:nth-child(3) { height: 9px; }
+.fan-bar:nth-child(4) { height: 11px; }
+.fan-bar:nth-child(5) { height: 13px; }
+.fan-bar:nth-child(6) { height: 15.5px; }
+.fan-bar:nth-child(7) { height: 18px; }
+.fan-bar.lit { background: var(--vw-blue); box-shadow: 0 0 6px var(--vw-blue); }
+
+.clima-touch-row {
+  width: 100%;
+  flex: 0.9;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr 1fr 1fr;
+  gap: 4px;
+}
+.clima-chip {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(180deg, #273241, #141b25);
+  color: #e4eef8;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px;
+  white-space: nowrap;
+  transition: transform 0.08s, border-color 0.15s, background 0.15s;
+}
+.clima-chip:active { transform: scale(0.94); }
+.clima-chip.active, .clima-chip.on-blue {
+  border-color: #9be2ff;
+  background: linear-gradient(180deg, #1d99e2, #0d5e9c);
+  color: #ffffff;
+  box-shadow: 0 0 10px var(--vw-blue-glow);
+}
+.clima-chip.on-amber {
+  border-color: #ffd083;
+  background: linear-gradient(180deg, rgba(255, 171, 46, 0.36), rgba(140, 82, 8, 0.5));
+  color: #ffe8c2;
+}
+
+/* Nav Map Pane */
+.nav-map { position: relative; width: 100%; height: 100%; border-radius: 6px; background: #0b1f2e; overflow: hidden; }
+.nav-map svg { width: 100%; height: 100%; }
+.nav-badge { position: absolute; top: 3px; left: 6px; font-size: 8.5px; background: rgba(8, 12, 18, 0.82); padding: 2px 6px; border-radius: 4px; color: #8ee7ff; }
+
+/* Radio Pane */
+.radio-pane { width: 100%; justify-content: space-between; padding: 0 8px; }
+.radio-info { display: flex; flex-direction: column; gap: 2px; }
+.radio-station { font-size: 13px; font-weight: 800; color: #c7ecff; }
+.radio-sub { font-size: 9px; color: #8fa4b8; }
 .radio-btns { display: flex; gap: 6px; align-items: center; }
 .mini-ctrl {
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -674,23 +921,24 @@ html, body {
   border-radius: 7px;
   font-size: 13px;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 6px 12px;
   cursor: pointer;
 }
 .mini-ctrl.active { border-color: var(--vw-blue); background: rgba(56, 182, 255, 0.28); color: #dff5ff; }
-.eq-bars { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
-.eq-bars span { width: 3.5px; height: 4px; background: var(--vw-blue); border-radius: 2px; }
+.eq-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 22px; }
+.eq-bars span { width: 4px; height: 4px; background: var(--vw-blue); border-radius: 2px; }
 .eq-bars.playing span:nth-child(1) { animation: eq 0.55s ease-in-out infinite alternate; }
 .eq-bars.playing span:nth-child(2) { animation: eq 0.42s ease-in-out infinite alternate 0.1s; }
 .eq-bars.playing span:nth-child(3) { animation: eq 0.65s ease-in-out infinite alternate 0.2s; }
 .eq-bars.playing span:nth-child(4) { animation: eq 0.48s ease-in-out infinite alternate 0.15s; }
-@keyframes eq { from { height: 4px; } to { height: 18px; } }
+@keyframes eq { from { height: 4px; } to { height: 22px; } }
 
-.cam-view { position: relative; width: 100%; height: 100%; background: #0e1318; border-radius: 4px; overflow: hidden; }
+/* Rear Camera Pane */
+.cam-view { position: relative; width: 100%; height: 100%; background: #0e1318; border-radius: 5px; overflow: hidden; }
 #camera-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cam-rec {
   position: absolute;
-  top: 3px;
+  top: 4px;
   left: 6px;
   font-size: 7.5px;
   font-weight: 800;
@@ -699,11 +947,10 @@ html, body {
   background: rgba(8, 10, 14, 0.72);
   padding: 1px 5px;
   border-radius: 4px;
-  text-shadow: 0 0 6px rgba(255, 59, 48, 0.65);
 }
 .cam-label {
   position: absolute;
-  top: 3px;
+  top: 4px;
   right: 6px;
   font-size: 8px;
   color: #8ee7ff;
@@ -713,34 +960,74 @@ html, body {
   border-radius: 4px;
 }
 
-/* Multivan Vehicle Status Pane (Animated White Van + Sliding Doors + DCC) */
-.vehicle-pane { width: 100%; justify-content: space-around; align-items: center; text-align: center; padding: 0 4px; }
+/* Multivan Vehicle Status Pane (Animated Van + Doors + Tailgate + 4 DCC Modes) */
+.vehicle-pane { width: 100%; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px; }
 .van-diagram-box {
   height: 100%;
-  max-height: 54px;
-  aspect-ratio: 110 / 56;
+  max-height: 68px;
+  aspect-ratio: 116 / 58;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex: 0 0 auto;
 }
 .van-top-svg { width: 100%; height: 100%; overflow: visible; }
-.svg-door-l, .svg-door-r {
+.svg-door-l, .svg-door-r, .svg-tailgate {
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .svg-door-l.open { transform: translate(-15px, -4.5px); }
 .svg-door-r.open { transform: translate(-15px, 4.5px); }
-.svg-door-l.open rect, .svg-door-r.open rect { fill: #ffab2e; }
+.svg-tailgate.open { transform: translate(-8px, 0); }
+.svg-door-l.open rect, .svg-door-r.open rect, .svg-tailgate.open rect { fill: #ffab2e; }
 
-.vehicle-stat { display: flex; flex-direction: column; align-items: center; }
-.vehicle-stat .val { font-size: 11.5px; font-weight: 700; color: #8ee7ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vehicle-stat .lbl { font-size: 8px; color: #93a7be; }
+.veh-right-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+}
+.dcc-pills-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.dcc-chip {
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #17202c;
+  color: #bdd0e4;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 6px 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s, border-color 0.2s, background 0.2s;
+}
+.dcc-chip:active { transform: scale(0.93); }
+.dcc-chip.active[data-dcc="eco"] { border-color: var(--vw-green); background: rgba(34, 211, 122, 0.26); color: #c4ffe0; }
+.dcc-chip.active[data-dcc="comfort"] { border-color: var(--vw-blue); background: rgba(56, 182, 255, 0.28); color: #dcf5ff; }
+.dcc-chip.active[data-dcc="sport"] { border-color: var(--danger-red); background: rgba(255, 59, 48, 0.28); color: #ffd7d4; }
+.dcc-chip.active[data-dcc="individual"] { border-color: #b46cff; background: rgba(180, 108, 255, 0.28); color: #f0dcff; }
 
+.veh-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  color: #93acc4;
+  padding: 0 2px;
+}
+.veh-meta-row b { color: #dff4ff; font-variant-numeric: tabular-nums; }
+
+/* Discover Pro Bottom Dock */
 .screen-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   height: 24px;
-  background: rgba(6, 9, 15, 0.95);
+  background: rgba(6, 9, 15, 0.96);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 .screen-tab {
@@ -748,52 +1035,164 @@ html, body {
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   background: transparent;
   color: #a4b3c5;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   cursor: pointer;
   padding: 0;
 }
 .screen-tab:last-child { border-right: none; }
-.screen-tab.active { background: rgba(56, 182, 255, 0.26); color: #f0fbff; }
+.screen-tab.active { background: rgba(56, 182, 255, 0.28); color: #f0fbff; }
 
-/* BIG Hardware Quick Button Strip */
-.button-strip {
+/* Right Bezel: Authentic T7 Vertical Electric Doors & Tailgate Switches */
+.t7-doors-bay {
+  flex: 0 0 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1b222d, #0d1118);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.t7-door-btn {
+  flex: 1;
+  min-height: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(180deg, #2a3340, #141921);
+  color: #dbe7f4;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.05;
+  padding: 2px 1px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+.t7-door-btn span { font-size: 8.5px; color: #b6c8dc; }
+.t7-door-btn:active { transform: scale(0.92); }
+.t7-door-btn.open {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, rgba(255, 171, 46, 0.38), rgba(155, 86, 8, 0.52));
+  color: #fff3da;
+  box-shadow: 0 0 10px rgba(255, 171, 46, 0.42);
+}
+.t7-door-btn.open span { color: #ffe9be; }
+
+/* ROW 2: Iconic VW Capacitive Touch Slider Bar (Left Temp / Volume / Right Temp) */
+.vw-touch-slider-bar {
+  flex: 0.62;
+  min-height: 28px;
   display: grid;
-  grid-template-columns: 1.25fr repeat(6, 1fr);
-  gap: 5px;
-  flex: 1.0;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #161c26, #0a0d13);
+  border: 1px solid rgba(180, 206, 232, 0.24);
+}
+.slider-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  height: 100%;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.slider-temp {
+  border-bottom: 2px solid transparent;
+  background-image:
+    linear-gradient(#121822, #121822),
+    linear-gradient(90deg, #38b6ff 0%, #6c7a89 50%, #ff453a 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+.sl-step {
+  width: 26px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.09);
+  color: #f0f6fc;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sl-cool { color: #7cd6ff; }
+.sl-warm { color: #ff8e86; }
+.sl-step:active { transform: scale(0.9); background: rgba(56, 182, 255, 0.35); }
+.sl-val { font-size: 11px; font-weight: 800; color: #e2f2ff; font-variant-numeric: tabular-nums; }
+.vol-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  cursor: pointer;
+}
+.vol-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38b6ff, #8ee7ff);
+  border-radius: 99px;
+  transition: width 0.18s ease;
+}
+
+/* ROW 3: Authentic T7 START + EPB + Capacitive Shortcut Row */
+.t7-shortcut-strip {
+  flex: 0.96;
   min-height: 36px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.92fr 0.8fr 1fr 1.15fr 1fr 1fr;
+  gap: 4px;
 }
 .hw-btn {
   position: relative;
   border-radius: 8px;
   border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: linear-gradient(180deg, #303946 0%, #151a22 100%);
+  background: linear-gradient(180deg, #2e3745 0%, #141921 100%);
   color: #e6ecf3;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.1;
+  line-height: 1.08;
   cursor: pointer;
-  padding: 3px 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 5px rgba(0, 0, 0, 0.52);
-  transition: transform 0.08s, border-color 0.15s;
+  padding: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 5px rgba(0, 0, 0, 0.52);
+  transition: transform 0.08s, border-color 0.15s, background 0.15s;
 }
+.hw-sub { font-size: 7.5px; font-weight: 700; color: #9db0c4; margin-top: 1px; white-space: nowrap; }
 .hw-btn:active { transform: scale(0.94) translateY(1px); }
-.hw-btn .led { position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.hw-btn .led { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
 .hw-btn.on-amber { border-color: rgba(255, 171, 46, 0.85); color: #ffe3b0; }
 .hw-btn.on-amber .led { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
-.hw-btn.on-blue { border-color: rgba(56, 182, 255, 0.9); color: #ccf2ff; }
+.hw-btn.on-blue { border-color: rgba(56, 182, 255, 0.9); color: #ccf2ff; background: linear-gradient(180deg, rgba(24, 128, 198, 0.52), rgba(10, 62, 108, 0.68)); }
 .hw-btn.on-blue .led { background: var(--vw-blue); box-shadow: 0 0 7px var(--vw-blue); }
+.hw-btn.on-blue .hw-sub { color: #d6f3ff; }
+.hw-btn.on-green { border-color: rgba(34, 211, 122, 0.9); color: #c9ffe2; background: linear-gradient(180deg, rgba(20, 148, 86, 0.45), rgba(10, 74, 42, 0.6)); }
+.hw-btn.on-green .led { background: var(--vw-green); box-shadow: 0 0 7px var(--vw-green); }
+.hw-btn.on-green .hw-sub { color: #c9ffe2; }
+.hw-btn.on-red { border-color: rgba(255, 70, 62, 0.86); color: #ffd4d1; }
+.hw-btn.on-red .led { background: var(--danger-red); box-shadow: 0 0 7px var(--danger-red); }
 
+/* Authentic VW START ENGINE STOP Bezel Button */
 .hw-btn.btn-engine {
   background: linear-gradient(145deg, #d5dde6 0%, #949fa9 48%, #5f6873 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.75);
   border-radius: 999px;
-  padding: 4px;
+  padding: 3.5px;
   box-shadow: 0 3px 9px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.65);
 }
 .eng-cap {
@@ -802,72 +1201,117 @@ html, body {
   border-radius: 999px;
   background: radial-gradient(circle at 50% 35%, #2a313a 0%, #161b22 68%, #0d1016 100%);
   border: 1.5px solid rgba(0, 0, 0, 0.85);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 -1px 1px rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.02;
+  line-height: 1.0;
   padding: 1px 2px;
 }
-.eng-word {
-  display: block;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #aeb6c0;
-  transition: color 0.2s, text-shadow 0.2s;
-  white-space: nowrap;
-}
-.eng-start, .eng-stop { font-size: 9.5px; }
-.eng-mid { font-size: 7px; letter-spacing: 0.09em; margin: 1px 0; color: #c4ccd5; }
+.eng-word { display: block; font-weight: 800; letter-spacing: 0.05em; color: #aeb6c0; white-space: nowrap; }
+.eng-start, .eng-stop { font-size: 8.5px; }
+.eng-mid { font-size: 6.5px; letter-spacing: 0.08em; margin: 1px 0; color: #c4ccd5; }
 
 .hw-btn.btn-engine.running {
   background: linear-gradient(145deg, #e0766f 0%, #a5342d 50%, #611d19 100%);
   border-color: var(--danger-red);
-  box-shadow: 0 0 14px var(--red-glow), inset 0 1px 2px rgba(255, 190, 185, 0.45);
+  box-shadow: 0 0 14px var(--red-glow);
 }
-.hw-btn.btn-engine.running .eng-start { color: #7e8690; text-shadow: none; }
+.hw-btn.btn-engine.running .eng-start { color: #7e8690; }
 .hw-btn.btn-engine.running .eng-mid { color: #e2e8ee; }
-.hw-btn.btn-engine.running .eng-stop {
-  color: #ffe3e0;
-  text-shadow: 0 0 8px rgba(255, 59, 48, 0.85);
-}
+.hw-btn.btn-engine.running .eng-stop { color: #ffe3e0; text-shadow: 0 0 8px rgba(255, 59, 48, 0.85); }
 
 .hw-btn.btn-engine.start-invite {
   border-color: rgba(34, 211, 122, 0.9);
   animation: startInvite 2.2s ease-in-out infinite;
 }
-.hw-btn.btn-engine.start-invite .eng-start {
-  color: #dcffec;
-  text-shadow: 0 0 7px rgba(34, 211, 122, 0.8);
-}
-.hw-btn.btn-engine.start-invite .eng-stop { color: #848d97; }
+.hw-btn.btn-engine.start-invite .eng-start { color: #dcffec; text-shadow: 0 0 7px rgba(34, 211, 122, 0.8); }
 @keyframes startInvite {
-  0%, 100% { box-shadow: 0 0 6px rgba(34, 211, 122, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55); }
-  50% { box-shadow: 0 0 18px rgba(34, 211, 122, 0.88), inset 0 1px 2px rgba(200, 255, 225, 0.7); }
+  0%, 100% { box-shadow: 0 0 6px rgba(34, 211, 122, 0.4); }
+  50% { box-shadow: 0 0 18px rgba(34, 211, 122, 0.88); }
 }
 .hw-btn.btn-engine.hint-flash {
   animation: engineHintFlash 0.45s ease 2 !important;
   border-color: #ffdd66 !important;
-  color: #fff8d6 !important;
 }
 @keyframes engineHintFlash {
   0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 204, 51, 0.55); }
   50% { transform: scale(1.1); box-shadow: 0 0 24px rgba(255, 204, 51, 0.98); }
 }
 
-/* Subtle standby state when engine is OFF (controls remain tappable to show reminder) */
-.cockpit-unified.engine-off .gear-pill:not([data-gear="P"]),
-.cockpit-unified.engine-off .dcc-btn,
+.hw-btn.btn-hazard { color: #ff6961; font-size: 16px; }
+.hw-btn.btn-hazard.blinking { animation: hazardFlash 0.55s steps(1, end) infinite; }
+@keyframes hazardFlash {
+  0%, 49% { background: linear-gradient(180deg, #ff3b30, #a81c14); border-color: #ff9c97; color: #fff; box-shadow: 0 0 14px var(--red-glow); }
+  50%, 100% { background: linear-gradient(180deg, #2e3745, #141921); color: #ff6961; }
+}
+
+/* ROW 4: Authentic T7 Open Lower Utility Shelf */
+.t7-lower-shelf {
+  flex: 0.7;
+  min-height: 30px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 3px 5px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #131922, #090c11);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.shelf-btn {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, #222a36, #11161e);
+  color: #cfe0f2;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform 0.08s, border-color 0.2s, background 0.2s;
+}
+.shelf-btn:active { transform: scale(0.94); }
+.shelf-btn.active {
+  border-color: var(--ambient-color);
+  background: rgba(56, 182, 255, 0.2);
+  color: #eef9ff;
+}
+.shelf-btn.charging {
+  border-color: var(--vw-green);
+  background: rgba(34, 211, 122, 0.2);
+  color: #caffdf;
+}
+.shelf-ico { font-size: 13px; line-height: 1; }
+.ambient-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ambient-color);
+  box-shadow: 0 0 8px var(--ambient-glow);
+  flex: 0 0 10px;
+}
+
+/* Subtle standby dimming when engine is OFF */
+.cockpit-unified.engine-off .dsg-btn:not([data-gear="P"]),
+.cockpit-unified.engine-off .dcc-chip,
 .cockpit-unified.engine-off #btn-ac,
 .cockpit-unified.engine-off #btn-recirc,
 .cockpit-unified.engine-off #btn-fdefrost,
 .cockpit-unified.engine-off #btn-rdefrost,
 .cockpit-unified.engine-off #btn-auto,
+.cockpit-unified.engine-off #btn-auto-screen,
+.cockpit-unified.engine-off #btn-mode-key,
+.cockpit-unified.engine-off #btn-assist-key,
+.cockpit-unified.engine-off #btn-iqlight,
 .cockpit-unified.engine-off #fan-minus,
 .cockpit-unified.engine-off #fan-plus,
 .cockpit-unified.engine-off #btn-audio-short,
-.cockpit-unified.engine-off .dial-step,
+.cockpit-unified.engine-off .slider-temp .sl-step,
 .cockpit-unified.engine-off .signal-btn,
 .cockpit-unified.engine-off .stalk-btn,
 .cockpit-unified.engine-off #radio-play,
@@ -876,217 +1320,8 @@ html, body {
   filter: saturate(0.55);
 }
 
-.hw-btn.btn-hazard { color: #ff6961; font-size: 18px; }
-.hw-btn.btn-hazard.blinking { animation: hazardFlash 0.55s steps(1, end) infinite; }
-@keyframes hazardFlash {
-  0%, 49% { background: linear-gradient(180deg, #ff3b30, #a81c14); border-color: #ff9c97; color: #fff; box-shadow: 0 0 14px var(--red-glow); }
-  50%, 100% { background: linear-gradient(180deg, #303946, #151a22); color: #ff6961; }
-}
-
-/* BIG Climatronic Climate Control Unit */
-.climate-unit {
-  flex: 1.38;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 0.92fr 2.16fr 0.92fr;
-  gap: 7px;
-  align-items: center;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #19212c 0%, #0d1118 100%);
-  border: 1.5px solid rgba(185, 212, 238, 0.25);
-}
-.temp-dial-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; }
-.temp-dial {
-  width: 100%;
-  max-width: 82px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(195, 218, 240, 0.48);
-  background: radial-gradient(circle at 50% 35%, #374556, #131820);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
-}
-.dial-step {
-  width: 30px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  color: #f4f8fc;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.dial-step:active { background: rgba(56, 182, 255, 0.5); transform: scale(0.9); }
-.dial-readout { font-size: 11px; color: #c4cfdc; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-.climate-center { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 100%; }
-.climate-lcd {
-  height: 34px;
-  border-radius: 6px;
-  background: #060b12;
-  border: 1px solid rgba(90, 165, 220, 0.42);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 8px;
-  font-variant-numeric: tabular-nums;
-}
-.lcd-temp { font-size: 13px; font-weight: 800; color: #d6f1ff; min-width: 36px; }
-#lcd-temp-r { text-align: right; }
-.lcd-temp.off { color: #3b4754; }
-.lcd-mid { display: flex; align-items: center; gap: 5px; }
-.lcd-badge { font-size: 8px; font-weight: 800; padding: 1.5px 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); color: #4d5a68; }
-.lcd-badge.auto-on { background: rgba(255, 171, 46, 0.28); color: var(--amber); }
-.lcd-badge.ac-on { background: rgba(56, 182, 255, 0.26); color: var(--vw-blue); }
-.fan-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 16px; }
-.fan-bar { width: 5px; border-radius: 1px; background: #222e3c; transition: background 0.2s, box-shadow 0.2s; }
-.fan-bar:nth-child(1) { height: 5px; }
-.fan-bar:nth-child(2) { height: 7px; }
-.fan-bar:nth-child(3) { height: 9px; }
-.fan-bar:nth-child(4) { height: 11px; }
-.fan-bar:nth-child(5) { height: 12.5px; }
-.fan-bar:nth-child(6) { height: 14px; }
-.fan-bar:nth-child(7) { height: 16px; }
-.fan-bar.lit { background: var(--vw-blue); box-shadow: 0 0 6px var(--vw-blue); }
-
-.climate-btns {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr 1fr;
-  gap: 5px;
-  flex: 1;
-  min-height: 36px;
-}
-.climate-act-btn { font-size: 11px; border-radius: 8px; }
-.btn-auto {
-  background: linear-gradient(180deg, #354150, #171e28);
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
-  color: #f3f7fb;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.btn-auto:active { transform: scale(0.95); }
-.btn-auto.active {
-  background: linear-gradient(180deg, #1e9de8, #0d62a3);
-  border-color: #9be2ff;
-  color: #fff;
-  box-shadow: 0 0 12px var(--vw-blue-glow);
-}
-
-/* BIG Lower Console: T7 DSG Shift-by-Wire + Power Sliding Doors + DCC Modes */
-.lower-console {
-  flex: 0.98;
-  min-height: 40px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  padding: 4px 6px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #151b24, #0b0e14);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-}
-.gear-cluster { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.dsg-shifter {
-  width: 34px;
-  height: 36px;
-  flex: 0 0 34px;
-  border-radius: 8px;
-  border: 1.5px solid #8a99aa;
-  background: linear-gradient(180deg, #394452 0%, #151a22 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  gap: 1px;
-  opacity: 0.7;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, border-color 0.3s, opacity 0.3s;
-}
-.dsg-tag { font-size: 6.5px; font-weight: 800; letter-spacing: 0.08em; color: #9db0c4; }
-.dsg-gear { font-size: 13px; font-weight: 800; color: #dbe6f2; }
-.dsg-shifter.active {
-  opacity: 1;
-  border-color: var(--vw-blue);
-  box-shadow: 0 0 10px rgba(56, 182, 255, 0.45);
-  transform: scale(1.03);
-}
-.dsg-shifter.active .dsg-tag { color: #8fe0ff; }
-.dsg-shifter.active .dsg-gear { color: #fff; }
-
-.gear-pills { display: flex; gap: 3px; }
-.gear-pill {
-  width: 32px;
-  height: 38px;
-  border-radius: 8px;
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  background: #1b222c;
-  color: #a9b6c6;
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.08s, opacity 0.2s;
-}
-.gear-pill:active { transform: scale(0.93); }
-.gear-pill.active { background: rgba(56, 182, 255, 0.28); border-color: var(--vw-blue); color: #dff6ff; }
-
-.multivan-strip { display: flex; gap: 4px; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; }
-.door-btn, .dcc-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  border-radius: 8px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: #1a212b;
-  color: #c6d4e3;
-  font-size: 10.5px;
-  font-weight: 800;
-  min-height: 38px;
-  padding: 4px 3px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.08s, opacity 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
-}
-.door-btn { flex: 1.18 1 0; }
-.door-btn:active, .dcc-btn:active { transform: scale(0.94); }
-.door-btn.open {
-  border-color: var(--amber);
-  background: rgba(255, 171, 46, 0.26);
-  color: #ffe8bd;
-  box-shadow: 0 0 10px rgba(255, 171, 46, 0.36);
-}
-.dcc-btn.active[data-dcc="eco"] {
-  border-color: var(--vw-green);
-  background: rgba(34, 211, 122, 0.24);
-  color: #b7ffda;
-}
-.dcc-btn.active[data-dcc="comfort"] {
-  border-color: var(--vw-blue);
-  background: rgba(56, 182, 255, 0.26);
-  color: #d6f3ff;
-}
-.dcc-btn.active[data-dcc="sport"] {
-  border-color: var(--danger-red);
-  background: rgba(255, 59, 48, 0.26);
-  color: #ffd5d2;
-}
-
 /* =========================================================
-   PASSENGER ZONE (Right 26%): Pixel-Aligned Glovebox & Toys
+   PASSENGER ZONE (Right 24%): T7 Double-Layer Storage & Toys
    ========================================================= */
 .glovebox-img {
   position: absolute;
@@ -1106,7 +1341,7 @@ html, body {
 
 .passenger-vent-tag {
   position: absolute;
-  top: 22%;
+  top: 14%;
   right: 7%;
   z-index: 11;
   padding: 3px 9px;
@@ -1121,12 +1356,37 @@ html, body {
 }
 .passenger-vent-tag.on { opacity: 1; }
 
+/* Authentic T7 Upper Woodgrain Storage Box Button */
+.upper-box-btn {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 34%;
+  z-index: 12;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(190, 220, 245, 0.42);
+  background: rgba(14, 19, 28, 0.8);
+  color: #d6e7f7;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s, border-color 0.2s, background 0.2s;
+}
+.upper-box-btn:active { transform: scale(0.94); }
+.upper-box-btn.open {
+  border-color: var(--amber);
+  background: rgba(34, 26, 14, 0.9);
+  color: #ffe8be;
+}
+
 .glovebox-toggle-closed {
   position: absolute;
-  left: 10%;
+  left: 8%;
   right: 6%;
-  top: 58%;
-  height: 36%;
+  top: 60%;
+  height: 34%;
   z-index: 12;
   background: transparent;
   border: none;
@@ -1139,12 +1399,12 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 10px 14px;
+  padding: 9px 13px;
   border-radius: 999px;
   background: rgba(10, 15, 24, 0.9);
   border: 1.5px solid rgba(56, 182, 255, 0.78);
   color: #dcf4ff;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
   animation: gentlePulse 2.4s ease-in-out infinite;
@@ -1157,8 +1417,8 @@ html, body {
 
 .glovebox-items {
   position: absolute;
-  left: 10%;
-  right: 6%;
+  left: 8%;
+  right: 5%;
   top: 60%;
   height: 24%;
   z-index: 14;
@@ -1172,12 +1432,12 @@ html, body {
 }
 .zone-passenger.gb-open .glovebox-items { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 .gb-item {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   border: 1.5px solid rgba(160, 218, 255, 0.54);
   background: rgba(16, 20, 28, 0.86);
-  font-size: 21px;
+  font-size: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1190,16 +1450,16 @@ html, body {
 
 .glovebox-close-btn {
   position: absolute;
-  left: 18%;
-  right: 18%;
+  left: 16%;
+  right: 16%;
   bottom: 4%;
   z-index: 15;
-  padding: 9px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.36);
   background: rgba(12, 16, 24, 0.92);
   color: #f0f4f8;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   cursor: pointer;
   opacity: 0;
@@ -1225,110 +1485,125 @@ html, body {
   100% { opacity: 0; transform: translate(-45%, -68px) scale(0.95) rotate(12deg); }
 }
 
-/* iPhone Safari landscape (~844x390 / 932x430) — Keep 1/3 : 2/3 & BIG tap targets! */
+/* =========================================================
+   iPhone Safari Landscape (~844x390 / 932x430) — ZERO OVERLAP!
+   ========================================================= */
 @media (max-height: 460px) {
   .windshield-zone { flex: 0 0 33%; }
   .dash-cowl { flex: 0 0 4px; }
-  .zone-driver { flex: 0 0 28%; }
-  .zone-center { flex: 0 0 47%; padding: 4px 6px 5px; }
-  .zone-passenger { flex: 0 0 25%; }
+  .zone-driver { flex: 0 0 30%; }
+  .zone-center { flex: 0 0 47%; padding: 3px 5px 4px; }
+  .zone-passenger { flex: 0 0 23%; }
 
   .hud-brand { font-size: 8.5px; padding: 2px 8px; }
   .door-hud { top: 24px; font-size: 8.5px; padding: 2px 8px; }
-  .driver-cluster { top: 2%; left: 7%; width: 86%; height: 29.5%; padding: 2px 7px; }
-  .gauge-slot { width: 39%; height: 100%; max-width: 58px; }
-  .gauge { width: auto; height: 92%; max-width: 52px; aspect-ratio: 1; }
-  .steering-wrap { width: 64%; bottom: -16%; left: 45%; }
+  .door-hud-tail { top: 5px; }
+
+  .driver-cluster { top: 2%; left: 5%; width: 90%; height: 28.5%; padding: 2px 6px; }
+  .gauge-slot { width: 35%; height: 100%; max-width: 54px; }
+  .gauge { width: auto; height: 90%; max-width: 48px; aspect-ratio: 1; }
+  .cluster-gear { font-size: 13px; }
+  .cluster-speed-dig { font-size: 10px; }
+
   .signal-btn {
     top: calc(100% + 4px);
-    width: clamp(46px, 6.2vw, 54px);
-    height: clamp(26px, 8.8vh, 34px);
-    font-size: clamp(13px, 4vh, 16px);
-    border-radius: 9px;
+    width: clamp(44px, 5.8vw, 52px);
+    height: clamp(24px, 8.2vh, 31px);
+    font-size: clamp(12px, 3.8vh, 15px);
+    border-radius: 8px;
   }
-  .signal-corner-l { left: 1px; }
-  .signal-corner-r { right: 1px; }
+
+  .vw-light-panel {
+    width: clamp(64px, 8.2vw, 72px);
+    bottom: 2%;
+    left: 2%;
+    padding: 3px;
+    gap: 2.5px;
+    border-radius: 10px;
+  }
+  .lt-btn {
+    min-height: 0;
+    height: clamp(26px, 8.4vh, 33px);
+    font-size: 10px;
+    padding: 2px 1px;
+    border-radius: 6px;
+  }
+  .lt-btn span { font-size: 6.5px; }
+
+  .steering-wrap { width: 54%; bottom: -16%; left: 49%; }
+
   .stalk-assembly {
-    width: clamp(68px, 9vw, 76px);
+    width: clamp(62px, 8.2vw, 70px);
     bottom: 2%;
     right: 2%;
     padding: 3px 3px 4px;
     gap: 2px;
-    border-radius: 11px;
+    border-radius: 10px;
   }
   .stalk-btn {
     min-height: 0;
-    height: clamp(22px, 7.2vh, 29px);
-    font-size: clamp(9px, 2.8vh, 10.5px);
-    border-radius: 7px;
+    height: clamp(21px, 6.8vh, 27px);
+    font-size: clamp(8.5px, 2.6vh, 10px);
+    border-radius: 6px;
   }
-  .stalk-lever-visual { height: clamp(8px, 3vh, 13px); }
-  .stalk-arm { width: 44px; height: 8px; }
-  .stalk-status { font-size: clamp(7px, 2.1vh, 8px); line-height: 1.05; }
+  .stalk-lever-visual { height: clamp(7px, 2.6vh, 11px); }
+  .stalk-arm { width: 40px; height: 7px; }
+  .stalk-status { font-size: clamp(6.8px, 2vh, 7.8px); line-height: 1.05; }
 
-  .console-inner { gap: 4px; padding: 0; }
-  .discover-screen { flex: 0 0 36%; min-height: 70px; }
-  .home-tile .big { font-size: 11.5px; }
-  .home-tile .sm { font-size: 7.5px; }
-  .vehicle-stat .val { font-size: 9.5px; }
-  .vehicle-stat .lbl { font-size: 7px; }
-  .screen-tabs { height: 20px; }
-  .screen-tab { font-size: 9px; }
+  .console-inner { gap: 3px; }
+  .t7-glass-island { flex: 2.4; min-height: 92px; padding: 3px; gap: 3px; border-radius: 9px; }
+  .t7-shifter-bay { flex: 0 0 34px; padding: 2px; gap: 2px; }
+  .dsg-header { font-size: 6.5px; }
+  .dsg-btn { font-size: 10.5px; border-radius: 5px; }
 
-  .button-strip { flex: 1.05; gap: 3px; min-height: 36px; }
-  .hw-btn { font-size: 8.5px; border-radius: 6px; }
-  .hw-btn.btn-engine { padding: 3px; }
-  .eng-cap { padding: 1px 2px; line-height: 1.0; }
-  .eng-start, .eng-stop { font-size: 7.5px; }
-  .eng-mid { font-size: 5.5px; margin: 0.5px 0; }
-  .hw-btn.btn-hazard { font-size: 14px; }
+  .t7-doors-bay { flex: 0 0 36px; padding: 2px; gap: 2px; }
+  .t7-door-btn { font-size: 9.5px; border-radius: 5px; }
+  .t7-door-btn span { font-size: 7px; }
 
-  .climate-unit { gap: 4px; padding: 3px 5px; grid-template-columns: 0.86fr 2.28fr 0.86fr; }
-  .temp-dial { height: 30px; max-width: 64px; padding: 0 3px; }
-  .dial-step { width: 24px; height: 24px; font-size: 15px; }
-  .dial-readout { font-size: 9px; }
-  .climate-center { gap: 4px; }
-  .climate-lcd { height: 25px; padding: 0 6px; }
-  .lcd-temp { font-size: 11.5px; min-width: 34px; }
-  .lcd-badge { font-size: 7.5px; }
+  .screen-content { padding: 3px 4px; }
+  .home-tile .big { font-size: 11px; }
+  .home-tile .sm { font-size: 7px; }
+  .cz-val { font-size: 11.5px; }
+  .cz-lbl { font-size: 6.5px; }
   .fan-bars { height: 12px; gap: 2px; }
-  .fan-bar { width: 4px; }
-  .climate-btns { gap: 3px; min-height: 28px; }
-  .climate-act-btn { font-size: 9px; }
-  .btn-auto { font-size: 10.5px; }
+  .fan-bar { width: 4.5px; }
+  .clima-chip { font-size: 8.5px; border-radius: 5px; }
+  .dcc-chip { font-size: 8.5px; padding: 4px 1px; }
+  .veh-meta-row { font-size: 7.5px; }
+  .screen-tabs { height: 19px; }
+  .screen-tab { font-size: 8.5px; }
 
-  .lower-console { gap: 4px; padding: 3px 5px; min-height: 32px; }
-  .dsg-shifter { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 6px; }
-  .dsg-tag { font-size: 5.5px; }
-  .dsg-gear { font-size: 10.5px; }
-  .gear-pill { width: 26px; height: 28px; font-size: 10.5px; }
-  .gear-pills { gap: 2px; }
-  .multivan-strip { gap: 3px; }
-  .door-btn, .dcc-btn { min-height: 28px; font-size: 8.5px; padding: 2px 2px; border-radius: 6px; }
+  .vw-touch-slider-bar { flex: 0.56; min-height: 22px; padding: 2px 4px; gap: 4px; }
+  .sl-step { width: 20px; height: 19px; font-size: 11.5px; }
+  .sl-val { font-size: 9.5px; }
 
-  .gb-pill-hint { padding: 7px 11px; font-size: 10.5px; }
-  .gb-item { width: 30px; height: 30px; font-size: 16px; border-radius: 8px; }
-  .glovebox-close-btn { padding: 6px 10px; font-size: 10px; }
-}
+  .t7-shortcut-strip { flex: 0.92; min-height: 31px; gap: 3px; }
+  .hw-btn { font-size: 8px; border-radius: 6px; }
+  .hw-sub { font-size: 6.2px; }
+  .hw-btn.btn-engine { padding: 2.5px; }
+  .eng-start, .eng-stop { font-size: 7px; }
+  .eng-mid { font-size: 5px; margin: 0.5px 0; }
+  .hw-btn.btn-hazard { font-size: 13px; }
 
-/* Narrow phone width safeguard (e.g., 844px wide) so right buttons never clip */
-@media (max-width: 900px) {
-  .door-btn, .dcc-btn { padding: 2px 2px; font-size: 8.5px; }
-  .gear-pill { width: 24px; }
-  .dsg-shifter { width: 26px; flex: 0 0 26px; }
+  .t7-lower-shelf { flex: 0.64; min-height: 25px; gap: 3px; padding: 2px 3px; }
+  .shelf-btn { font-size: 8px; gap: 2.5px; padding: 1px 2px; border-radius: 5px; }
+  .shelf-ico { font-size: 10.5px; }
+  .ambient-dot { width: 8px; height: 8px; flex: 0 0 8px; }
+
+  .upper-box-btn { padding: 4px 7px; font-size: 8.5px; top: 32%; }
+  .gb-pill-hint { padding: 6px 10px; font-size: 9.5px; }
+  .gb-item { width: 28px; height: 28px; font-size: 15px; border-radius: 7px; }
+  .glovebox-close-btn { padding: 5px 9px; font-size: 9.5px; }
 }
 
 /* Ultra-short Safari landscape bar safeguard (e.g., 844x320) */
 @media (max-height: 350px) {
-  .climate-unit { padding: 2px 5px; gap: 3px; }
-  .temp-dial-box { gap: 2px; }
-  .temp-dial { height: 24px; }
-  .dial-step { width: 20px; height: 20px; font-size: 13px; }
-  .dial-readout { font-size: 8px; line-height: 1; }
-  .climate-center { gap: 2px; }
-  .climate-lcd { height: 20px; }
-  .climate-btns { min-height: 22px; }
-  .discover-screen { flex: 0 0 34%; min-height: 60px; }
-  .button-strip { min-height: 32px; }
-  .lower-console { min-height: 28px; }
+  .t7-glass-island { min-height: 78px; }
+  .vw-touch-slider-bar { min-height: 19px; }
+  .sl-step { width: 18px; height: 16px; font-size: 10.5px; }
+  .t7-shortcut-strip { min-height: 27px; }
+  .t7-lower-shelf { min-height: 22px; }
+  .hw-sub { display: none; }
+  .lt-btn { height: 22px; font-size: 9px; }
+  .lt-btn span { display: none; }
 }

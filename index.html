@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Volkswagen Multivan 2024 純白左駕駕艙模擬器</title>
-  <meta name="description" content="專為小朋友打造的 2024 白色 Volkswagen Multivan (T7) 左駕一體式互動駕艙模擬器 PWA：全景前擋噴水雨刷、VW 廠徽方向盤喇叭、AUTO 23°C 2格風量、左右電動側滑門、DCC 駕駛模式與可開關手套箱。" />
+  <title>Volkswagen Multivan 2024 左駕駕艙模擬器</title>
+  <meta name="description" content="忠實還原 2024 Volkswagen Multivan (T7) 左駕實車中控佈局的互動駕艙模擬器 PWA：10.25 吋 Digital Cockpit Pro、螢幕左側 DSG 線傳排檔與電子手煞車、10 吋 Discover Pro 與觸控滑條、螢幕右側電動側滑門與尾門開關、IQ.Drive、30 色氣氛燈與彈出式置杯架。" />
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,14 +12,14 @@
   <link rel="manifest" href="./manifest.json?v=2" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=2" />
-  <link rel="stylesheet" href="./styles.css?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
   <div class="rotate-overlay" id="rotate-overlay">
     <div class="rotate-icon">📱</div>
     <h2>請將 iPhone 橫放啟動駕艙</h2>
-    <p>橫放就能看到整台純白 Volkswagen Multivan 的完整前擋玻璃與中控台喔！</p>
+    <p>橫放就能看到整台 2024 Volkswagen Multivan (T7) 的完整前擋玻璃與數位中控台喔！</p>
     <button class="rotate-dismiss" id="rotate-dismiss" type="button">先以目前方向預覽</button>
   </div>
 
@@ -28,50 +28,63 @@
     <header class="hud-bar">
       <div class="hud-brand">
         <span class="dot" id="hud-engine-dot"></span>
-        <span>MULTIVAN 2024 · WHITE</span>
+        <span>MULTIVAN T7 · 2024</span>
       </div>
     </header>
 
-    <!-- Floating Sliding Door Status Pills (visible when left/right electric sliding door is open) -->
-    <div class="door-hud door-hud-l" id="door-hud-l" aria-live="polite">◀ 左側電動滑門已開啟</div>
-    <div class="door-hud door-hud-r" id="door-hud-r" aria-live="polite">右側電動滑門已開啟 ▶</div>
+    <!-- Floating Power Doors / Tailgate Status Pills -->
+    <div class="door-hud door-hud-l" id="door-hud-l" aria-live="polite">◀ 左側電動滑門開啟</div>
+    <div class="door-hud door-hud-r" id="door-hud-r" aria-live="polite">右側電動滑門開啟 ▶</div>
+    <div class="door-hud door-hud-tail" id="door-hud-tail" aria-live="polite">⬆ 電動尾門已開啟</div>
 
     <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
     <audio id="sfx-player" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
 
     <!-- =====================================================
-         SINGLE UNIFIED FULL-WIDTH COCKPIT (一整塊連續畫面)
-         Top (1/3): Full-width panoramic Pure White Multivan windshield
-         Bottom (2/3): Seamless continuous LHD T7 dashboard
+         2024 VOLKSWAGEN MULTIVAN (T7) LHD UNIFIED COCKPIT
+         Top (1/3): Panoramic Pure White Hood Windshield
+         Bottom (2/3): Authentic T7 Digital Cockpit + Discover Pro Island
          ===================================================== -->
-    <section class="cockpit-unified dcc-comfort" id="cockpit-root" aria-label="Volkswagen Multivan 2024 一體式駕艙模擬器">
+    <section class="cockpit-unified dcc-comfort ambient-blue" id="cockpit-root" aria-label="2024 Volkswagen Multivan T7 一體式駕艙模擬器">
 
-      <!-- TOP: Full-width Panoramic Pure White Hood Windshield -->
+      <!-- TOP 1/3: Panoramic Pure White-Hood Windshield -->
       <div class="windshield-zone" id="windshield-zone">
-        <img class="windshield-img" id="windshield-img" src="./assets/windshield.jpg" alt="白色 Volkswagen Multivan 2024 前擋風玻璃視野與海岸公路" />
+        <img class="windshield-img" id="windshield-img" src="./assets/windshield.jpg" alt="2024 Volkswagen Multivan 前擋風玻璃視野與海岸公路" />
         <canvas id="road-canvas"></canvas>
+        <div class="iq-light-beam" id="iq-light-beam"></div>
+        <div class="iq-lane-overlay" id="iq-lane-overlay">
+          <span class="lane-guide lane-l"></span>
+          <span class="lane-guide lane-r"></span>
+        </div>
         <div class="dcc-tint" id="dcc-tint"></div>
         <div class="sunglasses-tint" id="sunglasses-tint"></div>
         <div class="flashlight-beam" id="flashlight-beam"></div>
         <div class="ac-breeze-bar" id="ac-breeze-bar"></div>
         <div class="pillar-left"></div>
         <div class="pillar-right"></div>
-        <div class="windshield-mirror">MULTIVAN</div>
+        <div class="windshield-mirror">MULTIVAN T7</div>
         <canvas id="windshield-canvas"></canvas>
       </div>
 
-      <!-- Thin continuous cowl seam with VW ambient accent -->
+      <!-- Thin continuous cowl seam with 30-color VW ambient light bar -->
       <div class="dash-cowl" id="dash-cowl"></div>
 
-      <!-- BOTTOM: Continuous Seamless Dashboard Deck -->
+      <!-- BOTTOM 2/3: Authentic T7 LHD Dashboard Deck -->
       <div class="dashboard-deck">
 
-        <!-- DRIVER ZONE (Left 28%) -->
+        <!-- =================================================
+             DRIVER ZONE (Left 30%):
+             - Far-left VW Touch Lighting & Defrost Panel (真實 T7 方向盤左側燈組面板)
+             - 10.25" Digital Cockpit Pro (可切換 VIEW 顯示模式)
+             - Enlarged Turn Signal Switches (zero overlap with stalk)
+             - 2024 VW Flat-Bottom Steering Wheel + VW Emblem Horn
+             - Wiper / Washer Stalk
+             ================================================= -->
         <div class="dash-zone zone-driver" id="panel-left">
-          <img class="zone-bg" src="./assets/left_driver.jpg" alt="2024 Multivan 駕駛座左駕儀表板" />
+          <img class="zone-bg" src="./assets/left_driver.jpg" alt="2024 Multivan 駕駛座左駕數位儀表座" />
 
-          <!-- 10.25" VW Digital Cockpit Pro with enlarged turn signal switches cleanly below gauges -->
-          <div class="driver-cluster" aria-label="Digital Cockpit Pro 全數位儀表板">
+          <!-- 10.25" VW Digital Cockpit Pro (tap center to switch VIEW mode!) -->
+          <div class="driver-cluster" id="driver-cluster" aria-label="10.25 吋 Digital Cockpit Pro 全數位儀表板">
             <div class="gauge-slot">
               <div class="gauge">
                 <div class="gauge-ring"></div>
@@ -80,12 +93,14 @@
                 <span class="gauge-label">RPM</span>
               </div>
             </div>
-            <div class="cluster-mid">
+            <div class="cluster-mid" id="cluster-view-btn" title="點擊切換 Digital Cockpit VIEW 顯示">
               <div class="blinkers">
                 <span class="blinker" id="blink-l">◀</span>
+                <span class="cluster-epb" id="cluster-epb">(P)</span>
                 <span class="blinker" id="blink-r">▶</span>
               </div>
               <div class="cluster-gear" id="cluster-gear">P</div>
+              <div class="cluster-speed-dig" id="cluster-speed-dig">0 km/h</div>
               <div class="cluster-sub" id="cluster-sub">MULTIVAN</div>
             </div>
             <div class="gauge-slot">
@@ -100,7 +115,15 @@
             <button class="signal-btn signal-corner-r" id="sig-r" type="button" aria-label="右轉方向燈" title="右轉燈">▶</button>
           </div>
 
-          <!-- Interactive 2024 VW Flat-Bottom Steering Wheel with authentic VW Emblem -->
+          <!-- Real T7 Far-Left VW Capacitive Lighting & Defrost Touch Panel -->
+          <div class="vw-light-panel" aria-label="方向盤左側 VW 觸控燈組與除霧面板">
+            <button class="lt-btn" id="btn-iqlight" type="button" title="IQ.Light 矩陣頭燈">💡<br><span>頭燈</span></button>
+            <button class="lt-btn" id="btn-fdefrost" type="button" title="前擋除霧 MAX">🌬<br><span>前除霧</span></button>
+            <button class="lt-btn" id="btn-rdefrost" type="button" title="後擋除霧">♨<br><span>後除霧</span></button>
+            <button class="lt-btn" id="btn-rain" type="button" title="模擬下雨天氣">🌧<br><span>下雨</span></button>
+          </div>
+
+          <!-- Interactive 2024 VW Flat-Bottom Steering Wheel with VW Emblem -->
           <div class="steering-wrap">
             <div class="steering-wheel" id="steering-wheel" aria-label="Volkswagen 方向盤（可左右拖曳轉向，點中央 VW 廠徽按喇叭）">
               <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
@@ -120,21 +143,15 @@
                     <stop offset="100%" stop-color="#0e1217" />
                   </linearGradient>
                 </defs>
-                <!-- Subtle flat-bottom VW leather rim -->
                 <path d="M 52 183 A 88 88 0 1 1 168 183 Q 110 194 52 183 Z" fill="none" stroke="url(#vwRimGrad)" stroke-width="22" stroke-linejoin="round" />
                 <path d="M 46 192 A 99 99 0 1 1 174 192 Q 110 203 46 192 Z" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.4" />
-                <!-- Top subtle VW ice-blue 12 o'clock accent -->
                 <rect x="106" y="13" width="8" height="12" rx="2" fill="#38b6ff" opacity="0.88" />
-                <!-- Left & Right VW Piano-Black Multifunction Spokes -->
                 <path d="M 30 100 L 82 95 L 82 125 L 32 122 Z" fill="url(#vwPianoGrad)" stroke="rgba(200,214,230,0.28)" stroke-width="1.2" />
                 <path d="M 190 100 L 138 95 L 138 125 L 188 122 Z" fill="url(#vwPianoGrad)" stroke="rgba(200,214,230,0.28)" stroke-width="1.2" />
-                <!-- Multifunction touch pads -->
                 <rect x="44" y="102" width="26" height="17" rx="4" fill="#12161d" stroke="rgba(160,188,220,0.34)" stroke-width="1" />
                 <rect x="150" y="102" width="26" height="17" rx="4" fill="#12161d" stroke="rgba(160,188,220,0.34)" stroke-width="1" />
-                <!-- Satin silver lower split spoke -->
                 <path d="M 92 136 L 128 136 L 122 186 L 98 186 Z" fill="url(#vwSilverGrad)" />
                 <path d="M 103 144 L 117 144 L 114 176 L 106 176 Z" fill="#12161c" />
-                <!-- Circular VW Airbag Boss -->
                 <circle cx="110" cy="110" r="39" fill="#151920" stroke="rgba(215,228,242,0.46)" stroke-width="2" />
                 <circle cx="110" cy="110" r="34" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
               </svg>
@@ -142,7 +159,6 @@
                 <svg class="vw-emblem" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <circle cx="32" cy="32" r="28" fill="#0d131c" stroke="#e4ecf5" stroke-width="3.6" />
                   <circle cx="32" cy="32" r="23.5" fill="none" stroke="rgba(228,236,245,0.28)" stroke-width="1" />
-                  <!-- Crisp New-Gen Flat VW Monogram -->
                   <path d="M 20.5 11.5 L 30.2 31.8 L 33.8 31.8 L 43.5 11.5" fill="none" stroke="#f0f5fb" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M 12.2 21.5 L 24.4 49.5 L 32 34.4 L 39.6 49.5 L 51.8 21.5" fill="none" stroke="#f0f5fb" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -161,118 +177,217 @@
           </div>
         </div>
 
-        <!-- CENTER CONSOLE ZONE (Center 46%) -->
+        <!-- =================================================
+             CENTER CONSOLE ZONE (Center 46%):
+             100% AUTHENTIC 2024 T7 MULTIVAN LAYOUT!
+             1) Top Glass Island:
+                - Left Bezel: Dashboard-mounted DSG Shift-by-Wire (P / R / N / D)
+                - Center: Big 10" Discover Pro Touchscreen (主頁/空調/地圖/音響/倒車/車況)
+                - Right Bezel: Vertical Power Sliding Doors (◀左門 / 右門▶) & Power Tailgate (尾門⬆)
+             2) Iconic VW Touch Slider Bar directly below screen (左溫 / 音量 / 右溫)
+             3) Real T7 Start + EPB + Capacitive Shortcut Row (START / (P)手煞 / ⚠ / CLIMA / AUTO 23° / MODE / ASSIST)
+             4) Real T7 Open Lower Shelf (彈出式雙置杯架 / 無線充電 / 30色氣氛燈)
+             ================================================= -->
         <div class="dash-zone zone-center" id="panel-center">
           <div class="console-inner">
 
-            <!-- 10" VW Discover Pro Infotainment Screen -->
-            <div class="discover-screen">
-              <div class="screen-content">
-                <div class="screen-pane active" id="pane-home">
-                  <div class="home-grid">
-                    <div class="home-tile">
-                      <span class="big" id="home-clock">12:00</span>
-                      <span class="sm" id="home-engine">未點火</span>
+            <!-- ROW 1: T7 Continuous Piano-Black Digital Island -->
+            <div class="t7-glass-island">
+              <!-- LEFT BEZEL: Authentic T7 Dashboard-Mounted DSG Shift-by-Wire -->
+              <div class="t7-shifter-bay" id="dsg-shifter" aria-label="中控螢幕左側 T7 DSG 電子線傳排檔">
+                <div class="dsg-header">DSG</div>
+                <button class="dsg-btn active" data-gear="P" type="button">P</button>
+                <button class="dsg-btn" data-gear="R" type="button">R</button>
+                <button class="dsg-btn" data-gear="N" type="button">N</button>
+                <button class="dsg-btn" data-gear="D" type="button">D</button>
+              </div>
+
+              <!-- CENTER: Large 10" VW Discover Pro Touchscreen -->
+              <div class="discover-screen">
+                <div class="screen-content">
+
+                  <!-- TAB 1: VW MIB3 Home Tiles -->
+                  <div class="screen-pane active" id="pane-home">
+                    <div class="home-grid">
+                      <div class="home-tile tile-clock">
+                        <span class="big" id="home-clock">12:00</span>
+                        <span class="sm" id="home-engine">未點火 · P 檔</span>
+                      </div>
+                      <button class="home-tile tile-action" id="tile-ac-quick" type="button">
+                        <span class="big" id="home-ac">空調關閉</span>
+                        <span class="sm">點此看三區空調</span>
+                      </button>
+                      <button class="home-tile tile-action" id="tile-doors-quick" type="button">
+                        <span class="big" id="home-doors">滑門全關</span>
+                        <span class="sm" id="home-dcc">舒適 Comfort</span>
+                      </button>
                     </div>
-                    <div class="home-tile">
-                      <span class="big" id="home-ac">已關閉</span>
-                      <span class="sm">三區空調</span>
+                  </div>
+
+                  <!-- TAB 2: Authentic T7 3-Zone Climatronic Touchscreen UI -->
+                  <div class="screen-pane clima-pane" id="pane-clima">
+                    <div class="clima-top-row">
+                      <div class="clima-zone-readout">
+                        <span class="cz-lbl">左駕</span>
+                        <span class="cz-val off" id="lcd-temp-l">--°</span>
+                      </div>
+                      <div class="clima-fan-block">
+                        <div class="clima-badges">
+                          <span class="lcd-badge" id="lcd-auto">AUTO</span>
+                          <span class="lcd-badge" id="lcd-ac">A/C</span>
+                          <span class="lcd-badge" id="lcd-recirc">循環</span>
+                        </div>
+                        <div class="fan-bars" id="fan-bars" aria-label="風量格數">
+                          <span class="fan-bar"></span>
+                          <span class="fan-bar"></span>
+                          <span class="fan-bar"></span>
+                          <span class="fan-bar"></span>
+                          <span class="fan-bar"></span>
+                          <span class="fan-bar"></span>
+                          <span class="fan-bar"></span>
+                        </div>
+                      </div>
+                      <div class="clima-zone-readout">
+                        <span class="cz-lbl">副駕</span>
+                        <span class="cz-val off" id="lcd-temp-r">--°</span>
+                      </div>
+                      <div class="clima-zone-readout clima-rear-zone">
+                        <span class="cz-lbl">後座</span>
+                        <span class="cz-val off" id="lcd-temp-rear">--°</span>
+                      </div>
                     </div>
-                    <div class="home-tile">
-                      <span class="big" id="home-gear">P 檔</span>
-                      <span class="sm" id="home-doors">滑門全關</span>
+                    <div class="clima-touch-row">
+                      <button class="clima-chip" id="fan-minus" type="button">風量 −</button>
+                      <button class="clima-chip clima-auto-chip" id="btn-auto-screen" type="button">AUTO 23°</button>
+                      <button class="clima-chip" id="fan-plus" type="button">風量 +</button>
+                      <button class="clima-chip" id="btn-ac" type="button">❄ A/C</button>
+                      <button class="clima-chip" id="btn-recirc" type="button">🔄 循環</button>
+                    </div>
+                  </div>
+
+                  <!-- TAB 3: Discover Pro Navigation Map -->
+                  <div class="screen-pane" id="pane-nav">
+                    <div class="nav-map">
+                      <svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid slice">
+                        <rect width="300" height="100" fill="#0b1f2e" />
+                        <path d="M 0 22 Q 80 12 160 40 T 300 28 L 300 100 L 0 100 Z" fill="#10364c" />
+                        <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#1b2b3a" stroke-width="14" stroke-linecap="round" />
+                        <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#38b6ff" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" />
+                        <g id="nav-arrow" transform="translate(150, 56)">
+                          <polygon points="0,-10 7,8 0,4 -7,8" fill="#38b6ff" stroke="#ffffff" stroke-width="1.4" />
+                        </g>
+                      </svg>
+                      <span class="nav-badge">海岸公路 · Discover Pro 導航</span>
+                    </div>
+                  </div>
+
+                  <!-- TAB 4: Harman Kardon Audio -->
+                  <div class="screen-pane radio-pane" id="pane-radio">
+                    <div class="radio-info">
+                      <span class="radio-station" id="radio-station">陽光海岸公路</span>
+                      <span class="radio-sub" id="radio-sub">FM 98.7 · Harman Kardon</span>
+                    </div>
+                    <div class="eq-bars" id="eq-bars">
+                      <span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="radio-btns">
+                      <button class="mini-ctrl" id="radio-play" type="button">▶</button>
+                      <button class="mini-ctrl" id="radio-next" type="button">⏭</button>
+                    </div>
+                  </div>
+
+                  <!-- TAB 5: Rear Assist Camera -->
+                  <div class="screen-pane" id="pane-camera">
+                    <div class="cam-view">
+                      <canvas id="camera-canvas"></canvas>
+                      <span class="cam-rec">● REAR ASSIST</span>
+                      <span class="cam-label" id="cam-label">倒車顯影 · 請注意後方</span>
+                    </div>
+                  </div>
+
+                  <!-- TAB 6: Multivan Vehicle Status (Animated Doors + Tailgate + 4 DCC Modes) -->
+                  <div class="screen-pane vehicle-pane" id="pane-vehicle">
+                    <div class="van-diagram-box" id="van-diagram-box" title="點擊車身左右或後方也可開關門">
+                      <svg class="van-top-svg" viewBox="0 0 116 58" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="16" y="10" width="84" height="38" rx="11" fill="rgba(56,182,255,0.12)" />
+                        <rect x="20" y="13" width="76" height="32" rx="9" fill="#eef3f8" stroke="#9db2c8" stroke-width="1.4" />
+                        <path d="M 79 16 L 89 18 L 89 40 L 79 42 Z" fill="#182534" />
+                        <path d="M 24 17 L 30 17 L 30 41 L 24 41 Z" fill="#182534" />
+                        <rect x="36" y="18" width="38" height="22" rx="4" fill="#233244" opacity="0.72" />
+                        <line x1="95" y1="18" x2="95" y2="40" stroke="#78dbff" stroke-width="2" stroke-linecap="round" />
+                        <!-- Left Sliding Door -->
+                        <g class="svg-door-l" id="svg-door-l">
+                          <rect x="45" y="10.5" width="24" height="4.2" rx="2" fill="#38b6ff" stroke="#ffffff" stroke-width="0.9" />
+                        </g>
+                        <!-- Right Sliding Door -->
+                        <g class="svg-door-r" id="svg-door-r">
+                          <rect x="45" y="43.3" width="24" height="4.2" rx="2" fill="#38b6ff" stroke="#ffffff" stroke-width="0.9" />
+                        </g>
+                        <!-- Rear Power Tailgate -->
+                        <g class="svg-tailgate" id="svg-tailgate">
+                          <rect x="16.5" y="18" width="4.2" height="22" rx="2" fill="#38b6ff" stroke="#ffffff" stroke-width="0.9" />
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="veh-right-col">
+                      <div class="dcc-pills-row">
+                        <button class="dcc-chip" data-dcc="eco" type="button">節能</button>
+                        <button class="dcc-chip active" data-dcc="comfort" type="button">舒適</button>
+                        <button class="dcc-chip" data-dcc="sport" type="button">運動</button>
+                        <button class="dcc-chip" data-dcc="individual" type="button">個人</button>
+                      </div>
+                      <div class="veh-meta-row">
+                        <span id="veh-doors">左關 · 右關 · 尾關</span>
+                        <span>轉角 <b id="veh-angle">0°</b></span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div class="screen-pane" id="pane-nav">
-                  <div class="nav-map">
-                    <svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid slice">
-                      <rect width="300" height="100" fill="#0b1f2e" />
-                      <path d="M 0 22 Q 80 12 160 40 T 300 28 L 300 100 L 0 100 Z" fill="#10364c" />
-                      <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#1b2b3a" stroke-width="14" stroke-linecap="round" />
-                      <path d="M 22 98 C 80 72, 120 70, 150 56 S 220 26, 286 12" fill="none" stroke="#38b6ff" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" />
-                      <g id="nav-arrow" transform="translate(150, 56)">
-                        <polygon points="0,-10 7,8 0,4 -7,8" fill="#38b6ff" stroke="#ffffff" stroke-width="1.4" />
-                      </g>
-                    </svg>
-                    <span class="nav-badge">海岸公路 · Discover Pro 導航</span>
-                  </div>
-                </div>
-
-                <div class="screen-pane radio-pane" id="pane-radio">
-                  <div class="radio-info">
-                    <span class="radio-station" id="radio-station">陽光海岸公路</span>
-                    <span class="radio-sub" id="radio-sub">FM 98.7 · Harman Kardon</span>
-                  </div>
-                  <div class="eq-bars" id="eq-bars">
-                    <span></span><span></span><span></span><span></span>
-                  </div>
-                  <div class="radio-btns">
-                    <button class="mini-ctrl" id="radio-play" type="button">▶</button>
-                    <button class="mini-ctrl" id="radio-next" type="button">⏭</button>
-                  </div>
-                </div>
-
-                <div class="screen-pane" id="pane-camera">
-                  <div class="cam-view">
-                    <canvas id="camera-canvas"></canvas>
-                    <span class="cam-rec">● REAR VIEW</span>
-                    <span class="cam-label" id="cam-label">倒車顯影 · 請注意後方</span>
-                  </div>
-                </div>
-
-                <!-- Multivan Vehicle Status: Animated Top-Down White Multivan Sliding Doors + DCC -->
-                <div class="screen-pane vehicle-pane" id="pane-vehicle">
-                  <div class="van-diagram-box" id="van-diagram-box" title="點左右門也可開關滑門">
-                    <svg class="van-top-svg" viewBox="0 0 110 56" xmlns="http://www.w3.org/2000/svg">
-                      <!-- Subtle ground glow -->
-                      <rect x="14" y="9" width="82" height="38" rx="11" fill="rgba(56,182,255,0.12)" />
-                      <!-- Pure White T7 Multivan Body -->
-                      <rect x="17" y="12" width="76" height="32" rx="9" fill="#eef3f8" stroke="#9db2c8" stroke-width="1.4" />
-                      <!-- Panoramic windshield & rear glass -->
-                      <path d="M 76 15 L 86 17 L 86 39 L 76 41 Z" fill="#182534" />
-                      <path d="M 21 16 L 27 16 L 27 40 L 21 40 Z" fill="#182534" />
-                      <!-- Roof glass subtle accent -->
-                      <rect x="33" y="17" width="38" height="22" rx="4" fill="#233244" opacity="0.72" />
-                      <!-- Front LED bar -->
-                      <line x1="92" y1="17" x2="92" y2="39" stroke="#78dbff" stroke-width="2" stroke-linecap="round" />
-                      <!-- Left Power Sliding Door (Top edge = Driver/Left side since front faces Right) -->
-                      <g class="svg-door-l" id="svg-door-l">
-                        <rect x="42" y="9.5" width="24" height="4.2" rx="2" fill="#38b6ff" stroke="#ffffff" stroke-width="0.9" />
-                      </g>
-                      <!-- Right Power Sliding Door (Bottom edge = Passenger/Right side) -->
-                      <g class="svg-door-r" id="svg-door-r">
-                        <rect x="42" y="42.3" width="24" height="4.2" rx="2" fill="#38b6ff" stroke="#ffffff" stroke-width="0.9" />
-                      </g>
-                    </svg>
-                  </div>
-                  <div class="vehicle-stat">
-                    <span class="val" id="veh-dcc">舒適 Comfort</span>
-                    <span class="lbl">DCC 懸吊模式</span>
-                  </div>
-                  <div class="vehicle-stat">
-                    <span class="val" id="veh-doors">左關 · 右關</span>
-                    <span class="lbl">電動側滑門</span>
-                  </div>
-                  <div class="vehicle-stat">
-                    <span class="val" id="veh-angle">0°</span>
-                    <span class="lbl">前輪轉角</span>
-                  </div>
+                <!-- Discover Pro Bottom Dock -->
+                <div class="screen-tabs" role="tablist">
+                  <button class="screen-tab active" data-tab="home" type="button">首頁</button>
+                  <button class="screen-tab" data-tab="clima" type="button">空調</button>
+                  <button class="screen-tab" data-tab="nav" type="button">地圖</button>
+                  <button class="screen-tab" data-tab="radio" type="button">音響</button>
+                  <button class="screen-tab" data-tab="camera" type="button">倒車</button>
+                  <button class="screen-tab" data-tab="vehicle" type="button">車況</button>
                 </div>
               </div>
 
-              <div class="screen-tabs" role="tablist">
-                <button class="screen-tab active" data-tab="home" type="button">首頁</button>
-                <button class="screen-tab" data-tab="nav" type="button">地圖</button>
-                <button class="screen-tab" data-tab="radio" type="button">音樂</button>
-                <button class="screen-tab" data-tab="camera" type="button">倒車</button>
-                <button class="screen-tab" data-tab="vehicle" type="button">車況</button>
+              <!-- RIGHT BEZEL: Authentic T7 Vertical Electric Doors & Tailgate Switches -->
+              <div class="t7-doors-bay" aria-label="中控螢幕右側電動側滑門與尾門開關">
+                <button class="t7-door-btn" id="btn-door-l" type="button" title="左側電動側滑門">◀<br><span>左門</span></button>
+                <button class="t7-door-btn" id="btn-door-r" type="button" title="右側電動側滑門">▶<br><span>右門</span></button>
+                <button class="t7-door-btn" id="btn-tailgate" type="button" title="電動尾門">⬆<br><span>尾門</span></button>
               </div>
             </div>
 
-            <!-- Hardware Quick Buttons Strip -->
-            <div class="button-strip">
+            <!-- ROW 2: Authentic VW Capacitive Touch Slider Bar (Left Temp / Volume / Right Temp) -->
+            <div class="vw-touch-slider-bar" aria-label="VW 溫度與音量觸控滑條">
+              <div class="slider-group slider-temp">
+                <button class="sl-step sl-cool" id="temp-l-minus" type="button" aria-label="左區降溫">−</button>
+                <span class="sl-val" id="dial-val-l">23°</span>
+                <button class="sl-step sl-warm" id="temp-l-plus" type="button" aria-label="左區升溫">+</button>
+              </div>
+
+              <div class="slider-group slider-vol">
+                <button class="sl-step" id="vol-minus" type="button" aria-label="降低音量">🔉</button>
+                <div class="vol-track" id="vol-track" title="音量顯示">
+                  <div class="vol-fill" id="vol-fill" style="width: 75%;"></div>
+                </div>
+                <button class="sl-step" id="vol-plus" type="button" aria-label="提高音量">🔊</button>
+              </div>
+
+              <div class="slider-group slider-temp">
+                <button class="sl-step sl-cool" id="temp-r-minus" type="button" aria-label="右區降溫">−</button>
+                <span class="sl-val" id="dial-val-r">23°</span>
+                <button class="sl-step sl-warm" id="temp-r-plus" type="button" aria-label="右區升溫">+</button>
+              </div>
+            </div>
+
+            <!-- ROW 3: Authentic T7 Start/EPB + Capacitive Shortcut Strip (START / (P) / ⚠ / CLIMA / AUTO / MODE / ASSIST) -->
+            <div class="t7-shortcut-strip">
               <button class="hw-btn btn-engine" id="btn-engine" type="button" aria-label="START ENGINE STOP 引擎啟停鍵">
                 <span class="eng-cap">
                   <span class="eng-word eng-start">START</span>
@@ -280,95 +395,73 @@
                   <span class="eng-word eng-stop">STOP</span>
                 </span>
               </button>
+              <button class="hw-btn btn-epb on-red" id="btn-epb" type="button" title="EPB 電子手煞車">
+                <span class="led"></span>
+                <span>(P)</span>
+                <span class="hw-sub">手煞車</span>
+              </button>
               <button class="hw-btn btn-hazard" id="btn-hazard" type="button" aria-label="雙黃警示燈">⚠</button>
-              <button class="hw-btn" id="btn-ac" type="button"><span class="led"></span><span>❄ A/C</span></button>
-              <button class="hw-btn" id="btn-recirc" type="button"><span class="led"></span><span>循環</span></button>
-              <button class="hw-btn" id="btn-fdefrost" type="button"><span class="led"></span><span>前除霧</span></button>
-              <button class="hw-btn" id="btn-rdefrost" type="button"><span class="led"></span><span>後除霧</span></button>
-              <button class="hw-btn" id="btn-rain" type="button"><span class="led"></span><span>🌧 下雨</span></button>
+              <button class="hw-btn" id="btn-clima-key" type="button">
+                <span class="led"></span>
+                <span>CLIMA</span>
+                <span class="hw-sub">空調</span>
+              </button>
+              <button class="hw-btn btn-auto-key" id="btn-auto" type="button">
+                <span class="led"></span>
+                <span>AUTO</span>
+                <span class="hw-sub">23°·2格</span>
+              </button>
+              <button class="hw-btn" id="btn-mode-key" type="button">
+                <span class="led"></span>
+                <span>MODE</span>
+                <span class="hw-sub" id="mode-key-sub">舒適</span>
+              </button>
+              <button class="hw-btn" id="btn-assist-key" type="button">
+                <span class="led"></span>
+                <span>ASSIST</span>
+                <span class="hw-sub">車道輔助</span>
+              </button>
             </div>
 
-            <!-- 2024 Multivan Climatronic Control Unit (AUTO -> 23°C, 2格) -->
-            <div class="climate-unit" aria-label="Climatronic 空調控制面板">
-              <div class="temp-dial-box">
-                <div class="temp-dial">
-                  <button class="dial-step" id="temp-l-minus" type="button" aria-label="駕駛座降低溫度">−</button>
-                  <button class="dial-step" id="temp-l-plus" type="button" aria-label="駕駛座升高溫度">+</button>
-                </div>
-                <span class="dial-readout">左 <span id="dial-val-l">23°</span></span>
-              </div>
-
-              <div class="climate-center">
-                <div class="climate-lcd">
-                  <span class="lcd-temp off" id="lcd-temp-l">--°</span>
-                  <div class="lcd-mid">
-                    <span class="lcd-badge" id="lcd-auto">AUTO</span>
-                    <div class="fan-bars" id="fan-bars" aria-label="風量格數">
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                      <span class="fan-bar"></span>
-                    </div>
-                    <span class="lcd-badge" id="lcd-ac">A/C</span>
-                  </div>
-                  <span class="lcd-temp off" id="lcd-temp-r">--°</span>
-                </div>
-
-                <div class="climate-btns">
-                  <button class="hw-btn climate-act-btn" id="fan-minus" type="button">風量 −</button>
-                  <button class="btn-auto" id="btn-auto" type="button">AUTO</button>
-                  <button class="hw-btn climate-act-btn" id="fan-plus" type="button">風量 +</button>
-                  <button class="hw-btn climate-act-btn" id="btn-audio-short" type="button">🎵 音響</button>
-                </div>
-              </div>
-
-              <div class="temp-dial-box">
-                <div class="temp-dial">
-                  <button class="dial-step" id="temp-r-minus" type="button" aria-label="副駕降低溫度">−</button>
-                  <button class="dial-step" id="temp-r-plus" type="button" aria-label="副駕升高溫度">+</button>
-                </div>
-                <span class="dial-readout">右 <span id="dial-val-r">23°</span></span>
-              </div>
-            </div>
-
-            <!-- Lower Console: T7 DSG Shift-by-Wire + Power Sliding Doors + DCC Drive Modes -->
-            <div class="lower-console">
-              <div class="gear-cluster">
-                <div class="dsg-shifter" id="dsg-shifter" title="Multivan T7 DSG 電子線傳排檔">
-                  <span class="dsg-tag">DSG</span>
-                  <span class="dsg-gear" id="dsg-gear">P</span>
-                </div>
-                <div class="gear-pills">
-                  <button class="gear-pill active" data-gear="P" type="button">P</button>
-                  <button class="gear-pill" data-gear="R" type="button">R</button>
-                  <button class="gear-pill" data-gear="N" type="button">N</button>
-                  <button class="gear-pill" data-gear="D" type="button">D</button>
-                </div>
-              </div>
-
-              <div class="multivan-strip">
-                <button class="door-btn" id="btn-door-l" type="button" aria-label="左側電動側滑門">◀左門</button>
-                <button class="door-btn" id="btn-door-r" type="button" aria-label="右側電動側滑門">右門▶</button>
-                <button class="dcc-btn" data-dcc="eco" type="button">節能</button>
-                <button class="dcc-btn active" data-dcc="comfort" type="button">舒適</button>
-                <button class="dcc-btn" data-dcc="sport" type="button">運動</button>
-              </div>
+            <!-- ROW 4: Authentic T7 Open Lower Utility Shelf (Pop-out Cupholders + Wireless Charger + 30-Color Ambient) -->
+            <div class="t7-lower-shelf" aria-label="Multivan T7 中控下方置物與便利機能區">
+              <button class="shelf-btn" id="btn-cupholder" type="button">
+                <span class="shelf-ico" id="cup-ico">☕</span>
+                <span class="shelf-txt" id="cup-txt">彈出置杯架</span>
+              </button>
+              <button class="shelf-btn" id="btn-wireless" type="button">
+                <span class="shelf-ico" id="phone-ico">📱</span>
+                <span class="shelf-txt" id="phone-txt">無線充電座</span>
+              </button>
+              <button class="shelf-btn" id="btn-ambient" type="button">
+                <span class="ambient-dot" id="ambient-dot"></span>
+                <span class="shelf-txt" id="ambient-txt">氣氛燈 · 冰川藍</span>
+              </button>
+              <button class="shelf-btn" id="btn-audio-short" type="button">
+                <span class="shelf-ico">🎵</span>
+                <span class="shelf-txt" id="audio-short-txt">音樂播放</span>
+              </button>
             </div>
 
           </div>
         </div>
 
-        <!-- PASSENGER ZONE (Right 26%) -->
+        <!-- =================================================
+             PASSENGER ZONE (Right 24%):
+             Authentic T7 Double-Layer Passenger Storage + Glovebox Toys
+             ================================================= -->
         <div class="dash-zone zone-passenger" id="panel-right">
           <img class="glovebox-img closed-img" src="./assets/right_closed.jpg" alt="2024 Multivan 副駕駛座手套箱（關閉）" />
           <img class="glovebox-img open-img" src="./assets/right_open.jpg" alt="2024 Multivan 副駕駛座手套箱（開啟）" />
 
           <div class="passenger-vent-tag" id="passenger-vent-tag">❄ 23°C · 2格</div>
 
-          <button class="glovebox-toggle-closed" id="glovebox-open-btn" type="button" aria-label="打開手套箱">
+          <!-- T7 Upper Dash Storage Lid Button (副駕上層木紋置物箱) -->
+          <button class="upper-box-btn" id="upper-box-btn" type="button" title="副駕上層置物盒">
+            <span id="upper-box-txt">📦 上層置物盒</span>
+          </button>
+
+          <button class="glovebox-toggle-closed" id="glovebox-open-btn" type="button" aria-label="打開下層手套箱">
             <span class="gb-pill-hint">把手 · 點開手套箱</span>
           </button>
 
@@ -388,6 +481,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=1"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
