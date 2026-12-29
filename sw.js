@@ -1,18 +1,16 @@
-const CACHE_NAME = 'multivan-cockpit-v4';
+const CACHE_NAME = 'multivan-cockpit-v5';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './manifest.json',
-  './assets/windshield.jpg',
-  './assets/left_driver.jpg',
-  './assets/right_closed.jpg',
-  './assets/right_open.jpg',
-  './assets/center_dash.jpg',
-  './icons/icon-180.png?v=2',
-  './icons/icon-192.png?v=2',
-  './icons/icon-512.png?v=2'
+  './styles.css?v=5',
+  './app.js?v=5',
+  './manifest.json?v=5',
+  './assets/dashboard_multivan_nowheel.png',
+  './assets/steering_wheel.png',
+  './assets/hood_overlay.png',
+  './icons/icon-180.png?v=5',
+  './icons/icon-192.png?v=5',
+  './icons/icon-512.png?v=5'
 ];
 
 self.addEventListener('install', (event) => {
