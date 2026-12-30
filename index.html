@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Multivan 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=7" />
+  <link rel="manifest" href="./manifest.json?v=8" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=5" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -43,10 +43,10 @@
     <audio id="sfx-player" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
 
     <!-- =====================================================
-         2024 VOLKSWAGEN MULTIVAN (T7) PURE WHITE LHD COCKPIT (v7)
-         Evoque-Ratio Panoramic Windshield + Enlarged Stage (1280 : 677)
+         2024 VOLKSWAGEN MULTIVAN (T7) LIFE PURE WHITE LHD COCKPIT (v8)
+         Taiwan Life Matte-Silver/Dark-Gray Trim + Evoque-Ratio Windshield
          ===================================================== -->
-    <section class="cockpit-unified dcc-comfort engine-off" id="cockpit-root" aria-label="2024 白色 Volkswagen Multivan T7 實車底圖互動駕艙模擬器">
+    <section class="cockpit-unified dcc-comfort engine-off" id="cockpit-root" aria-label="2024 白色 Volkswagen Multivan T7 Life 實車底圖互動駕艙模擬器">
       <div class="cockpit-stage" id="cockpit-stage">
 
         <!-- LAYER 1: Live 60fps 3D Coastal Highway + Proportioned Pure White Multivan Hood -->
@@ -65,8 +65,8 @@
           <canvas id="windshield-canvas"></canvas>
         </div>
 
-        <!-- LAYER 2: Enlarged Unified Real 2024 VW Multivan (T7) LHD Dashboard Photo (Evoque Windshield Ratio) -->
-        <img class="dashboard-photo" src="./assets/dashboard_multivan_nowheel.png?v=7" alt="2024 Volkswagen Multivan T7 左駕實車一體式儀表中控底圖" />
+        <!-- LAYER 2: Unified Real 2024 VW Multivan (T7) Life Matte-Silver/Dark-Gray LHD Dashboard Photo -->
+        <img class="dashboard-photo" src="./assets/dashboard_multivan_nowheel.png?v=8" alt="2024 Volkswagen Multivan T7 Life 左駕實車一體式霧銀深灰儀表中控底圖" />
 
         <!-- =====================================================
              A. 10.25" DIGITAL COCKPIT PRO LIVE OVERLAY
@@ -406,8 +406,8 @@
              ===================================================== -->
         <div class="passenger-vent-tag" id="passenger-vent-tag">❄ 23°C · 2格</div>
 
-        <!-- Upper Walnut Woodgrain Secret Box (Exact slanted parallelogram matching walnut trim seams!) -->
-        <div class="upper-secret-box" id="upper-secret-box" aria-label="副駕上層核桃木紋置物箱">
+        <!-- Upper Matte-Silver/Dark-Gray Life Trim Secret Box -->
+        <div class="upper-secret-box" id="upper-secret-box" aria-label="副駕上層霧銀深灰飾板置物箱">
           <div class="upper-box-cavity" id="upper-box-cavity">
             <svg class="box-shape-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <polygon points="0,0 83.5,10.4 100,94.4 17.4,100" />
@@ -420,7 +420,7 @@
             </div>
           </div>
           <button class="upper-box-close" id="upper-close-btn" type="button" aria-label="關上上層置物箱">收起上層盒 ▲</button>
-          <button class="upper-box-lid" id="upper-open-btn" type="button" aria-label="打開副駕上層核桃木紋置物箱">
+          <button class="upper-box-lid" id="upper-open-btn" type="button" aria-label="打開副駕上層置物箱">
             <svg class="box-shape-outline upper-closed-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <polygon points="0,0 83.5,10.4 100,94.4 17.4,100" />
             </svg>
@@ -459,6 +459,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>

@@ -2833,11 +2833,11 @@
       else if (e.key === 'ArrowDown' || e.key === ' ') setBrakeState(false, false);
     });
 
-    // OEM-Contour Upper Walnut Secret Box
+    // OEM-Contour Upper Matte-Silver/Dark-Gray Life Trim Secret Box
     const toggleUpperBox = (forceState) => {
       state.upperBoxOpen = typeof forceState === 'boolean' ? forceState : !state.upperBoxOpen;
       playGloveboxSound(state.upperBoxOpen);
-      showToast(state.upperBoxOpen ? '✨ 上層木紋置物盒已打開！點裡面小寶物看看' : '上層木紋置物盒已關妥');
+      showToast(state.upperBoxOpen ? '✨ 上層置物盒已打開！點裡面小寶物看看' : '上層置物盒已關妥');
       render();
     };
     document.getElementById('upper-open-btn').addEventListener('click', () => toggleUpperBox(true));
