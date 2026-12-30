@@ -523,50 +523,40 @@ html, body {
 }
 
 /* =========================================================
-   B1. FAR-LEFT VW LIGHTING & WEATHER PANEL (Headlight & Rain Only!)
-   x = 3.4%..11.8%, y = 55.0%..82.0% (strictly left of steering wheel >= 12.7%)
+   B1. COMPACT SIDE-BY-SIDE HEADLIGHT & RAIN PANEL (Left of Steering Wheel)
+   x = 8.6%..15.4%, y = 59.4%..69.2% (squarely on OEM left switch pod, clear of wheel >= 15.65%)
    ========================================================= */
 .vw-light-panel {
   position: absolute;
-  left: 6.4%;
-  width: 8.2%;
-  top: 62.0%;
-  height: 24.5%;
+  left: 8.6%;
+  width: 6.8%;
+  top: 59.4%;
+  height: 9.8%;
   z-index: 14;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7cqh;
-  padding: 0.65cqh 0.45cqw;
-  border-radius: 0.9cqw;
-  background: linear-gradient(180deg, rgba(16, 22, 32, 0.92) 0%, rgba(9, 13, 20, 0.95) 100%);
-  border: 1.3px solid rgba(120, 178, 228, 0.36);
-  box-shadow: 0 0.4cqw 1.1cqw rgba(0, 0, 0, 0.78);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.22cqw;
+  padding: 0.34cqh 0.24cqw;
+  border-radius: 0.66cqw;
+  background: linear-gradient(180deg, rgba(16, 22, 32, 0.94) 0%, rgba(9, 13, 20, 0.96) 100%);
+  border: 1.2px solid rgba(120, 178, 228, 0.36);
+  box-shadow: 0 0.32cqw 0.85cqw rgba(0, 0, 0, 0.8);
 }
 .lt-btn {
-  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
-  border-radius: 0.65cqw;
-  border: 1.2px solid rgba(140, 188, 232, 0.32);
-  background: linear-gradient(180deg, #253042 0%, #111722 100%);
-  color: #dce9f7;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25cqh;
-  cursor: pointer;
-  padding: 0.2cqw;
-  transition: transform 0.08s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  border-radius: 0.46cqw;
+  padding: 0.12cqh 0.08cqw;
+  gap: 0.08cqh;
 }
-.lt-btn:active { transform: scale(0.92); }
-.lt-ico { font-size: 1.45cqw; line-height: 1; }
-.lt-txt { font-size: 0.86cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
-.lt-btn.on-blue {
-  border-color: var(--vw-blue);
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.44), rgba(14, 72, 118, 0.76));
-  color: #ffffff;
-  box-shadow: 0 0 0.75cqw var(--vw-blue-glow);
+.lt-btn .led {
+  top: 0.2cqh;
+  right: 0.2cqw;
+  width: 0.28cqw;
+  height: 0.28cqw;
 }
+.lt-ico { font-size: 0.9cqw; line-height: 1; }
+.lt-txt { font-size: 0.62cqw; font-weight: 800; line-height: 1.02; white-space: nowrap; }
 
 /* =========================================================
    B2. INTERACTIVE FOOTWELL PEDALS (BRAKE & GAS)
@@ -1060,70 +1050,137 @@ html, body {
 }
 
 /* =========================================================
-   G. CENTER LOWER CONSOLE STACK (x=45.2%..64.8%, y=63.8%..99.2%)
-   Row 1: Dual-Zone Temp + Center Fan-Level Bars
-   Row 2: 頭燈 · 風量 · AUTO · 下雨
+   G. CENTER LOWER CONSOLE STACK (x=45.6%..62.4%, y=63.8%..99.2%)
+   Row 1: Dual-Zone Temp with slight center blank gap
+   Row 2: AUTO · 風量 · 風量格顯示
    Row 3: 音樂 · Volume (− [slim horizontal track] +)
    ========================================================= */
 .center-lower-stack {
   position: absolute;
-  left: 45.2%;
-  width: 19.6%;
+  left: 45.6%;
+  width: 16.8%;
   top: 63.8%;
   bottom: 0.8%;
   z-index: 14;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.7cqh;
-  padding: 0.75cqh 0.44cqw;
-  border-radius: 0.95cqw;
+  gap: 0.68cqh;
+  padding: 0.72cqh 0.4cqw;
+  border-radius: 0.9cqw;
   background: linear-gradient(180deg, rgba(16, 21, 30, 0.94) 0%, rgba(9, 12, 18, 0.96) 100%);
   border: 1.3px solid rgba(120, 178, 232, 0.34);
   box-shadow: 0 0.55cqw 1.45cqw rgba(0, 0, 0, 0.86);
 }
 
-/* Row 1: Dual-Zone Temp with Center Fan-Level Indicator */
+/* Row 1: Dual-Zone Temp with slight blank spacer in the center */
 .dual-temp-row {
-  flex: 1.05 1 0;
+  flex: 1.02 1 0;
   min-height: 0;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 0.32cqw;
-  padding: 0.38cqh 0.32cqw;
-  border-radius: 0.65cqw;
+  gap: 0.28cqw;
+  padding: 0.36cqh 0.3cqw;
+  border-radius: 0.62cqw;
   background: rgba(7, 11, 18, 0.92);
   border: 1px solid rgba(110, 174, 232, 0.3);
 }
-.dual-fan-display {
-  flex: 0 0 3.45cqw;
+.dual-temp-spacer {
+  flex: 0 0 0.72cqw;
+}
+.slider-group {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.14cqw;
   min-width: 0;
+}
+.sl-step {
+  width: 1.72cqw;
+  height: 100%;
+  flex: 0 0 1.72cqw;
+  border-radius: 0.44cqw;
+  border: 1.1px solid rgba(140, 186, 230, 0.38);
+  background: linear-gradient(180deg, #273242, #121822);
+  color: #eef6ff;
+  font-size: 1.1cqw;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.sl-step:active { transform: scale(0.91); }
+.sl-cool { border-color: rgba(56, 182, 255, 0.66); color: #7ad8ff; }
+.sl-warm { border-color: rgba(255, 92, 84, 0.66); color: #ff8e86; }
+.sl-val {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 1.08cqw;
+  font-weight: 900;
+  color: #7ee0ff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Row 2: AUTO · 風量 · 風量格顯示 (slightly narrowed) */
+.t7-quick-row {
+  flex: 1.18 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.92fr 0.92fr 1.16fr;
+  gap: 0.3cqw;
+}
+.quick-btn {
+  gap: 0.14cqh;
+  padding: 0.2cqh 0.14cqw;
+}
+.q-fan-svg {
+  width: 1.24cqw;
+  height: 1.24cqw;
+  color: #d6ecff;
+  flex-shrink: 0;
+  transition: transform 0.3s ease, color 0.2s ease;
+}
+#btn-fan-step.on-blue .q-fan-svg {
+  color: #8eeeff;
+  filter: drop-shadow(0 0 0.32cqw rgba(56, 182, 255, 0.8));
+}
+.q-txt { font-size: 0.74cqw; font-weight: 800; line-height: 1.05; white-space: nowrap; }
+.q-main { font-size: 0.96cqw; font-weight: 900; line-height: 1; letter-spacing: 0.04em; }
+
+.dual-fan-display {
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 0.22cqh;
-  padding: 0.28cqh 0.24cqw;
-  border-radius: 0.44cqw;
-  background: rgba(11, 19, 30, 0.9);
-  border: 1px solid rgba(86, 152, 212, 0.28);
+  gap: 0.3cqh;
+  padding: 0.38cqh 0.32cqw 0.34cqh;
+  border-radius: 0.62cqw;
+  background: rgba(7, 11, 18, 0.94);
+  border: 1.2px solid rgba(110, 174, 232, 0.32);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 .dual-fan-display.on {
-  border-color: rgba(56, 182, 255, 0.62);
-  box-shadow: inset 0 0 0.55cqw rgba(56, 182, 255, 0.16);
+  border-color: rgba(56, 182, 255, 0.68);
+  box-shadow: inset 0 0 0.65cqw rgba(56, 182, 255, 0.2);
 }
 .cf-num {
-  font-size: 0.64cqw;
+  font-size: 0.72cqw;
   font-weight: 900;
-  color: #5e748c;
+  color: #6b829b;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .dual-fan-display.on .cf-num {
-  color: #84e4ff;
-  text-shadow: 0 0 0.4cqw rgba(56, 182, 255, 0.65);
+  color: #88e6ff;
+  text-shadow: 0 0 0.42cqw rgba(56, 182, 255, 0.7);
 }
 .cf-bars {
   width: 100%;
@@ -1132,12 +1189,12 @@ html, body {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.12cqw;
+  gap: 0.16cqw;
   padding: 0.08cqh 0.06cqw 0;
 }
 .cf-bar {
   flex: 1 1 0;
-  border-radius: 0.1cqw;
+  border-radius: 0.12cqw;
   background: #233245;
   transition: background 0.18s ease, box-shadow 0.18s ease;
 }
@@ -1153,101 +1210,37 @@ html, body {
   box-shadow: 0 0 0.35cqw rgba(56, 182, 255, 0.85);
 }
 
-.slider-group {
-  flex: 1 1 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.14cqw;
-  min-width: 0;
-}
-.sl-step {
-  width: 1.98cqw;
-  height: 100%;
-  flex: 0 0 1.98cqw;
-  border-radius: 0.46cqw;
-  border: 1.1px solid rgba(140, 186, 230, 0.38);
-  background: linear-gradient(180deg, #273242, #121822);
-  color: #eef6ff;
-  font-size: 1.18cqw;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-.sl-step:active { transform: scale(0.91); }
-.sl-cool { border-color: rgba(56, 182, 255, 0.66); color: #7ad8ff; }
-.sl-warm { border-color: rgba(255, 92, 84, 0.66); color: #ff8e86; }
-.sl-val {
-  flex: 1 1 0;
-  text-align: center;
-  font-size: 1.16cqw;
-  font-weight: 900;
-  color: #7ee0ff;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Row 2: 頭燈 · 風量 · AUTO · 下雨 */
-.t7-quick-row {
-  flex: 1.2 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.34cqw;
-}
-.quick-btn {
-  gap: 0.16cqh;
-  padding: 0.22cqh 0.16cqw;
-}
-.q-ico { font-size: 1.18cqw; line-height: 1; }
-.q-fan-svg {
-  width: 1.32cqw;
-  height: 1.32cqw;
-  color: #d6ecff;
-  flex-shrink: 0;
-  transition: transform 0.3s ease, color 0.2s ease;
-}
-#btn-fan-step.on-blue .q-fan-svg {
-  color: #8eeeff;
-  filter: drop-shadow(0 0 0.32cqw rgba(56, 182, 255, 0.8));
-}
-.q-txt { font-size: 0.78cqw; font-weight: 800; line-height: 1.05; white-space: nowrap; }
-.q-main { font-size: 1.02cqw; font-weight: 900; line-height: 1; letter-spacing: 0.04em; }
-
 /* Row 3: 音樂 (far left) + Slim Volume Bar (− [track] +) */
 .volume-row {
   flex: 0.98 1 0;
   min-height: 0;
   display: flex;
   align-items: stretch;
-  gap: 0.34cqw;
-  padding: 0.34cqh 0.34cqw;
-  border-radius: 0.65cqw;
+  gap: 0.28cqw;
+  padding: 0.32cqh 0.28cqw;
+  border-radius: 0.62cqw;
   background: rgba(7, 11, 18, 0.92);
   border: 1px solid rgba(110, 174, 232, 0.3);
 }
 .vol-music-btn {
-  flex: 0 0 3.75cqw;
+  flex: 0 0 3.15cqw;
   height: 100%;
-  padding: 0.14cqh 0.14cqw;
+  padding: 0.12cqh 0.1cqw;
   gap: 0.08cqh;
-  border-radius: 0.52cqw;
+  border-radius: 0.48cqw;
 }
-.vm-ico { font-size: 0.94cqw; line-height: 1; }
-.vm-txt { font-size: 0.68cqw; font-weight: 800; line-height: 1.02; white-space: nowrap; }
+.vm-ico { font-size: 0.88cqw; line-height: 1; }
+.vm-txt { font-size: 0.64cqw; font-weight: 800; line-height: 1.02; white-space: nowrap; }
 
 .vol-step {
-  width: 2.15cqw;
+  width: 1.85cqw;
   height: 100%;
-  flex: 0 0 2.15cqw;
-  border-radius: 0.48cqw;
+  flex: 0 0 1.85cqw;
+  border-radius: 0.46cqw;
   border: 1.2px solid rgba(136, 184, 232, 0.46);
   background: linear-gradient(180deg, #2a3648 0%, #131924 100%);
   color: #eef6ff;
-  font-size: 1.26cqw;
+  font-size: 1.18cqw;
   font-weight: 900;
   line-height: 1;
   display: flex;
@@ -1269,24 +1262,24 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.4cqh;
-  padding: 0 0.14cqw;
+  gap: 0.38cqh;
+  padding: 0 0.12cqw;
 }
 .vol-label-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.64cqw;
+  font-size: 0.6cqw;
   font-weight: 800;
   color: #a8c6e4;
   line-height: 1;
 }
-.vol-ico { font-size: 0.74cqw; }
-.vol-lbl { letter-spacing: 0.06em; color: #d6eafc; }
+.vol-ico { font-size: 0.7cqw; }
+.vol-lbl { letter-spacing: 0.04em; color: #d6eafc; }
 .vol-pct { font-variant-numeric: tabular-nums; color: #7ee0ff; }
 .vol-track {
   width: 100%;
-  height: 0.66cqh;
+  height: 0.64cqh;
   border-radius: 999px;
   background: #1b2534;
   border: 1px solid rgba(110, 174, 232, 0.36);

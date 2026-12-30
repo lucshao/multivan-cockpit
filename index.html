@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Multivan 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=10" />
+  <link rel="manifest" href="./manifest.json?v=11" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=5" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -106,6 +106,22 @@
             <button class="wheel-turn-btn turn-l" id="sig-l" type="button" aria-label="左轉方向燈" title="左轉燈">◀</button>
             <button class="wheel-turn-btn turn-r" id="sig-r" type="button" aria-label="右轉方向燈" title="右轉燈">▶</button>
           </div>
+        </div>
+
+        <!-- =====================================================
+             B1. COMPACT SIDE-BY-SIDE HEADLIGHT & RAIN (Left of Wheel)
+             ===================================================== -->
+        <div class="vw-light-panel" id="vw-light-panel" aria-label="方向盤左側頭燈與下雨開關">
+          <button class="hw-btn lt-btn" id="btn-iqlight" type="button" title="IQ.Light 矩陣頭燈">
+            <span class="led"></span>
+            <span class="lt-ico">💡</span>
+            <span class="lt-txt">頭燈</span>
+          </button>
+          <button class="hw-btn lt-btn" id="btn-rain" type="button" title="模擬下雨天氣">
+            <span class="led"></span>
+            <span class="lt-ico">🌧</span>
+            <span class="lt-txt">下雨</span>
+          </button>
         </div>
 
         <!-- =====================================================
@@ -319,31 +335,20 @@
         </div>
 
         <!-- =====================================================
-             G. CENTER LOWER CONSOLE STACK (Clean 3-Row Layout!)
-             Row 1: Dual-Zone Temp + Center Fan-Level Bars
-             Row 2: 頭燈 · 風量 · AUTO · 下雨
+             G. CENTER LOWER CONSOLE STACK (Slim 3-Row Layout!)
+             Row 1: Dual-Zone Temp (slight center blank gap)
+             Row 2: AUTO · 風量 · 風量格顯示
              Row 3: 音樂 · Volume Bar (− [slim track] +)
              ===================================================== -->
-        <div class="center-lower-stack" aria-label="Multivan T7 雙區恆溫、常用功能與音量控制區">
-          <!-- Row 1: Dual-Zone Temperature with Center Fan Level Display -->
-          <div class="dual-temp-row" aria-label="雙區恆溫與風量顯示">
+        <div class="center-lower-stack" aria-label="Multivan T7 雙區恆溫、空調風量與音量控制區">
+          <!-- Row 1: Dual-Zone Temperature with slight center blank space -->
+          <div class="dual-temp-row" aria-label="雙區恆溫空調控制">
             <div class="slider-group slider-temp">
               <button class="sl-step sl-cool" id="temp-l-minus" type="button" aria-label="左區降溫">−</button>
               <span class="sl-val" id="dial-val-l">23°</span>
               <button class="sl-step sl-warm" id="temp-l-plus" type="button" aria-label="左區升溫">+</button>
             </div>
-            <div class="dual-fan-display" id="console-fan-display" aria-label="風量格數顯示">
-              <span class="cf-num" id="console-fan-num">0格</span>
-              <div class="cf-bars" id="console-fan-bars" aria-hidden="true">
-                <span class="cf-bar"></span>
-                <span class="cf-bar"></span>
-                <span class="cf-bar"></span>
-                <span class="cf-bar"></span>
-                <span class="cf-bar"></span>
-                <span class="cf-bar"></span>
-                <span class="cf-bar"></span>
-              </div>
-            </div>
+            <div class="dual-temp-spacer" aria-hidden="true"></div>
             <div class="slider-group slider-temp">
               <button class="sl-step sl-cool" id="temp-r-minus" type="button" aria-label="右區降溫">−</button>
               <span class="sl-val" id="dial-val-r">23°</span>
@@ -351,12 +356,11 @@
             </div>
           </div>
 
-          <!-- Row 2: 頭燈 · 風量 · AUTO · 下雨 -->
-          <div class="t7-quick-row" aria-label="頭燈、風量、AUTO、下雨功能鍵">
-            <button class="hw-btn quick-btn" id="btn-iqlight" type="button" title="IQ.Light 矩陣頭燈">
+          <!-- Row 2: AUTO · 風量 · 風量格顯示 -->
+          <div class="t7-quick-row" aria-label="AUTO、風量鍵與風量格數顯示">
+            <button class="hw-btn quick-btn btn-auto-key" id="btn-auto" type="button" title="AUTO 恆溫空調">
               <span class="led"></span>
-              <span class="q-ico">💡</span>
-              <span class="q-txt">頭燈</span>
+              <span class="q-main">AUTO</span>
             </button>
             <button class="hw-btn quick-btn" id="btn-fan-step" type="button" title="調整空調風量">
               <span class="led"></span>
@@ -369,15 +373,18 @@
               </svg>
               <span class="q-txt">風量</span>
             </button>
-            <button class="hw-btn quick-btn btn-auto-key" id="btn-auto" type="button" title="AUTO 恆溫空調">
-              <span class="led"></span>
-              <span class="q-main">AUTO</span>
-            </button>
-            <button class="hw-btn quick-btn" id="btn-rain" type="button" title="模擬下雨天氣">
-              <span class="led"></span>
-              <span class="q-ico">🌧</span>
-              <span class="q-txt">下雨</span>
-            </button>
+            <div class="dual-fan-display" id="console-fan-display" aria-label="風量格數顯示">
+              <span class="cf-num" id="console-fan-num">0格</span>
+              <div class="cf-bars" id="console-fan-bars" aria-hidden="true">
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+              </div>
+            </div>
           </div>
 
           <!-- Row 3: 音樂 + Volume (− [slim horizontal bar] +) -->
@@ -460,6 +467,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>
