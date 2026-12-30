@@ -1,4 +1,4 @@
-/* 2024 Volkswagen Multivan (T7) Pure White LHD Enlarged Photo-Locked Cockpit — v6 */
+/* 2024 Volkswagen Multivan (T7) Pure White LHD Evoque-Windshield Cockpit — v7 */
 :root {
   --bg: #060910;
   --text: #f3f7fc;
@@ -157,29 +157,34 @@ html, body {
   width: 100%;
   height: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   background: radial-gradient(ellipse at center, #111824 0%, #05080f 100%);
   overflow: hidden;
 }
+@media (max-aspect-ratio: 1280 / 677) {
+  .cockpit-unified { align-items: center; }
+}
 
 .cockpit-stage {
   position: relative;
-  width: min(100vw, calc(100vh * 1280 / 626));
-  height: min(100vh, calc(100vw * 626 / 1280));
+  width: min(max(100vw, calc(100vh * 1280 / 677)), calc(100vw / 0.90), calc(100vh * 1280 / 677 * 1.115));
+  height: auto;
+  aspect-ratio: 1280 / 677;
+  flex: 0 0 auto;
   container-type: size;
   overflow: hidden;
   background: #0d1420;
   box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
 }
 
-/* LAYER 1: Live 60fps 3D Coastal Highway + Properly Proportioned Pure White Hood */
+/* LAYER 1: Live 60fps 3D Coastal Highway + Evoque-Ratio Panoramic Windshield */
 .windshield-zone {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 36.5%;
+  height: 45.0%;
   z-index: 1;
   overflow: hidden;
   background: #1a2a3e;
@@ -192,13 +197,13 @@ html, body {
   z-index: 1;
   pointer-events: none;
 }
-/* Hood stays strictly inside front windshield A-pillars (x=18%..82%), lower ~26% height! */
+/* Hood stays strictly inside front windshield A-pillars (x=20.8%..79.2%) with realistic MPV proportions */
 .windshield-img {
   position: absolute;
-  left: 19.0%;
-  width: 62.0%;
-  bottom: 18.0%;
-  height: 27.5%;
+  left: 20.8%;
+  width: 58.4%;
+  bottom: 13.5%;
+  height: 22.0%;
   object-fit: fill;
   z-index: 2;
   pointer-events: none;
@@ -239,9 +244,9 @@ html, body {
 .iq-lane-overlay.on { opacity: 1; }
 .lane-guide {
   position: absolute;
-  bottom: 38%;
+  bottom: 32%;
   width: 0.42cqw;
-  height: 40%;
+  height: 30%;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(34, 211, 122, 0.05) 0%, rgba(34, 211, 122, 0.88) 70%, rgba(140, 255, 200, 0.95) 100%);
   box-shadow: 0 0 1.0cqw rgba(34, 211, 122, 0.85);
@@ -301,10 +306,10 @@ html, body {
    ========================================================= */
 .driver-cluster {
   position: absolute;
-  left: 17.6%;
-  top: 36.2%;
-  width: 18.2%;
-  height: 12.8%;
+  left: 20.2%;
+  top: 46.3%;
+  width: 16.8%;
+  height: 10.9%;
   z-index: 5;
   display: grid;
   grid-template-columns: 1fr 1.28fr 1fr;
@@ -435,9 +440,9 @@ html, body {
    ========================================================= */
 .wheel-interactive-zone {
   position: absolute;
-  left: 24.8%;
-  top: 58.6%;
-  width: 24.2%;
+  left: 26.8%;
+  top: 65.4%;
+  width: 22.3%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -523,10 +528,10 @@ html, body {
    ========================================================= */
 .vw-light-panel {
   position: absolute;
-  left: 3.4%;
-  width: 8.4%;
-  top: 55.0%;
-  height: 27.0%;
+  left: 6.4%;
+  width: 8.2%;
+  top: 62.0%;
+  height: 24.5%;
   z-index: 14;
   display: flex;
   flex-direction: column;
@@ -591,16 +596,16 @@ html, body {
   transform-origin: center bottom;
 }
 .pedal-brake {
-  left: 24.8%;
-  width: 6.4%;
-  height: 11.4%;
+  left: 26.6%;
+  width: 6.0%;
+  height: 10.0%;
   border: 1.5px solid rgba(255, 92, 84, 0.82);
   box-shadow: 0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88), 0 0 0.7cqw rgba(255, 59, 48, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
 }
 .pedal-gas {
-  left: 31.8%;
-  width: 5.6%;
-  height: 13.4%;
+  left: 33.1%;
+  width: 5.2%;
+  height: 11.8%;
   border: 1.5px solid rgba(58, 224, 134, 0.82);
   box-shadow: 0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88), 0 0 0.7cqw rgba(34, 211, 122, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
 }
@@ -694,9 +699,9 @@ html, body {
 
 .hw-btn.btn-engine.start-spot {
   position: absolute;
-  left: 41.2%;
-  top: 61.4%;
-  width: 4.8%;
+  left: 41.9%;
+  top: 67.8%;
+  width: 4.5%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   z-index: 14;
@@ -749,10 +754,10 @@ html, body {
    ========================================================= */
 .stalk-assembly {
   position: absolute;
-  left: 38.2%;
-  width: 6.2%;
-  top: 68.2%;
-  bottom: 1.2%;
+  left: 39.1%;
+  width: 5.7%;
+  top: 73.4%;
+  bottom: 0.8%;
   z-index: 14;
   display: flex;
   flex-direction: column;
@@ -820,9 +825,9 @@ html, body {
 .btn-hazard.hazard-top-spot {
   position: absolute;
   left: 50.6%;
-  top: 30.8%;
-  width: 4.5%;
-  height: 5.8%;
+  top: 41.6%;
+  width: 4.3%;
+  height: 5.0%;
   transform: translate(-50%, -50%);
   z-index: 15;
   border-radius: 999px;
@@ -853,10 +858,10 @@ html, body {
    ========================================================= */
 .t7-glass-island {
   position: absolute;
-  left: 38.4%;
-  width: 24.4%;
-  top: 34.4%;
-  height: 20.6%;
+  left: 39.3%;
+  width: 22.5%;
+  top: 44.8%;
+  height: 17.6%;
   z-index: 10;
   display: grid;
   grid-template-columns: 15.5% 1fr 16.5%;
@@ -1059,10 +1064,10 @@ html, body {
    ========================================================= */
 .center-lower-stack {
   position: absolute;
-  left: 45.2%;
-  width: 20.4%;
-  top: 56.8%;
-  bottom: 1.2%;
+  left: 45.5%;
+  width: 18.8%;
+  top: 63.8%;
+  bottom: 0.8%;
   z-index: 14;
   display: flex;
   flex-direction: column;
@@ -1137,8 +1142,8 @@ html, body {
    ========================================================= */
 .passenger-vent-tag {
   position: absolute;
-  right: 2.2%;
-  top: 32.0%;
+  right: 4.5%;
+  top: 41.5%;
   z-index: 15;
   padding: 0.34cqh 0.68cqw;
   border-radius: 999px;
@@ -1171,10 +1176,10 @@ html, body {
 /* Upper Walnut Woodgrain Secret Box (Exact Slanted Parallelogram Matching Real Walnut Trim!) */
 .upper-secret-box {
   position: absolute;
-  left: 63.4%;
-  width: 24.2%;
-  top: 35.8%;
-  height: 14.4%;
+  left: 62.32%;
+  width: 22.25%;
+  top: 46.00%;
+  height: 12.25%;
   z-index: 15;
   perspective: 440px;
 }
@@ -1292,10 +1297,10 @@ html, body {
 /* Lower Main Charcoal Glovebox (Exact Curved Seam Contour of Multivan Lower Glovebox!) */
 .lower-glovebox {
   position: absolute;
-  left: 66.2%;
-  width: 27.2%;
-  top: 64.0%;
-  height: 21.4%;
+  left: 64.89%;
+  width: 25.01%;
+  top: 69.99%;
+  height: 18.20%;
   z-index: 14;
   perspective: 520px;
 }
