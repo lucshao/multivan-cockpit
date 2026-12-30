@@ -25,14 +25,11 @@
     gear: 'P',
     epbOn: true,
     dccMode: 'comfort',
-    assistOn: false,
     iqLightOn: false,
     clusterDigitalView: false,
     doorLeftOpen: false,
     doorRightOpen: false,
     tailgateOpen: false,
-    cupholderOut: false,
-    wirelessCharging: false,
     upperBoxOpen: false,
     gloveboxOpen: false,
     acOn: false,
@@ -1663,7 +1660,7 @@
       playerX += (smoothedSteer / 45) * 1.18 * Math.min(1.6, Math.abs(speedFracMove)) * dt * (roadSpeed >= 0 ? 1 : -0.7);
       playerX -= curCurve * 0.045 * speedFracMove * dt;
       if (Math.abs(state.steerAngle) < 2) {
-        playerX += (0.44 - playerX) * Math.min(1, dt * (state.assistOn ? 1.8 : 0.85));
+        playerX += (0.44 - playerX) * Math.min(1, dt * 0.85);
       }
       playerX = Math.max(-0.74, Math.min(0.84, playerX));
       skyOffset += curCurve * 0.0024 * (dz / SEG_LEN);
@@ -1711,7 +1708,6 @@
         if (state.brakePressed) subEl.textContent = '煞車中';
         else if (state.brakeStopped && isMovingGear) subEl.textContent = 'AUTO HOLD';
         else if (state.gasPressed && state.engineOn) subEl.textContent = dcc.short + '加速';
-        else if (state.assistOn && state.engineOn) subEl.textContent = 'IQ.DRIVE';
         else subEl.textContent = (state.climatePower && state.engineOn) ? `${state.driverTemp}°C` : 'MULTIVAN';
       }
     }
@@ -2088,7 +2084,6 @@
 
     // Windshield Effects
     document.getElementById('iq-light-beam').classList.toggle('on', state.engineOn && state.iqLightOn);
-    document.getElementById('iq-lane-overlay').classList.toggle('on', state.engineOn && state.assistOn);
     document.getElementById('dcc-tint').style.background = state.engineOn ? dcc.tint : 'transparent';
     document.getElementById('sunglasses-tint').classList.toggle('on', state.sunglassesOn);
     document.getElementById('flashlight-beam').classList.toggle('on', state.flashlightOn);
@@ -2112,7 +2107,10 @@
 
     document.getElementById('dial-val-l').textContent = `${state.driverTemp}°`;
     document.getElementById('dial-val-r').textContent = `${state.passengerTemp}°`;
-    document.getElementById('vol-fill').style.width = `${Math.round((state.muted ? 0 : state.masterVol) * 100)}%`;
+    const volPct = Math.round((state.muted ? 0 : state.masterVol) * 100);
+    document.getElementById('vol-fill').style.width = `${volPct}%`;
+    const volPctEl = document.getElementById('vol-pct');
+    if (volPctEl) volPctEl.textContent = state.muted ? '靜音' : `${volPct}%`;
 
     document.getElementById('lcd-auto').classList.toggle('auto-on', on && state.autoMode);
     document.getElementById('lcd-ac').classList.toggle('ac-on', on && state.acOn);
@@ -2122,10 +2120,7 @@
     document.getElementById('btn-auto-screen').classList.toggle('active', on && state.autoMode);
     document.getElementById('btn-ac').classList.toggle('active', on && state.acOn);
     document.getElementById('btn-recirc').classList.toggle('active', on && state.recirc);
-    document.getElementById('btn-clima-key').classList.toggle('on-blue', state.screenTab === 'clima' || on);
-    document.getElementById('btn-mode-key').classList.toggle('on-blue', state.engineOn && state.dccMode !== 'comfort');
-    document.getElementById('mode-key-sub').textContent = dcc.short;
-    document.getElementById('btn-assist-key').classList.toggle('on-green', state.engineOn && state.assistOn);
+
 
     document.querySelectorAll('#fan-bars .fan-bar').forEach((b, idx) => {
       b.classList.toggle('lit', on && idx < state.fanLevel);
@@ -2159,13 +2154,9 @@
       c.classList.toggle('active', c.dataset.dcc === state.dccMode);
     });
 
-    // T7 Lower Utility Shelf (彈出置杯架 / 無線充電座 / 音樂播放)
-    document.getElementById('btn-cupholder').classList.toggle('active', state.cupholderOut);
-    document.getElementById('cup-txt').textContent = state.cupholderOut ? '收起置杯架' : '彈出置杯架';
-    document.getElementById('btn-wireless').classList.toggle('active', state.wirelessCharging);
-    document.getElementById('phone-txt').textContent = state.wirelessCharging ? '無線充電中' : '無線充電座';
-    document.getElementById('btn-audio-short').classList.toggle('active', state.engineOn && state.radioPlaying);
-    document.getElementById('audio-short-txt').textContent = state.engineOn && state.radioPlaying ? '音樂播放中' : '音樂播放';
+    // Row 2 Quick Action: Music Playback indicator
+    document.getElementById('btn-audio-short').classList.toggle('on-blue', state.engineOn && state.radioPlaying);
+    document.getElementById('audio-short-txt').textContent = state.engineOn && state.radioPlaying ? '播放中' : '音樂';
 
     // Synced Blinkers, Reverse Beep, Radio
     syncBlinkerTimer();
@@ -2510,29 +2501,25 @@
       render();
     });
 
-    // T7 Capacitive Shortcut Strip & Climatronic Screen Controls
-    document.getElementById('btn-clima-key').addEventListener('click', () => {
-      state.screenTab = 'clima';
-      playClick(960, 0.045, 0.16);
-      showToast('❄ 切換至三區恆溫空調畫面');
-      render();
-    });
+    // Row 2 & Climatronic Screen Controls + Interactive Volume Track
     document.getElementById('btn-auto').addEventListener('click', triggerAutoClimate);
     document.getElementById('btn-auto-screen').addEventListener('click', triggerAutoClimate);
-    document.getElementById('btn-mode-key').addEventListener('click', () => {
-      const next = DCC_ORDER[(DCC_ORDER.indexOf(state.dccMode) + 1) % DCC_ORDER.length];
-      setDccMode(next);
-    });
     document.querySelectorAll('.dcc-chip').forEach((chip) => {
       chip.addEventListener('click', () => setDccMode(chip.dataset.dcc));
     });
-    document.getElementById('btn-assist-key').addEventListener('click', () => {
-      if (!requireEngine('開啟 IQ.Drive 車道輔助')) return;
-      state.assistOn = !state.assistOn;
-      playChime(state.assistOn ? [659.25, 987.77] : [523.25, 392.0], 0.14);
-      showToast(state.assistOn ? '🟢 IQ.Drive 車道維持輔助啟動！' : 'IQ.Drive 車道維持關閉');
-      render();
-    });
+    const volTrackEl = document.getElementById('vol-track');
+    if (volTrackEl) {
+      volTrackEl.addEventListener('click', (e) => {
+        const rect = volTrackEl.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        state.masterVol = Math.round(frac * 20) / 20;
+        state.muted = state.masterVol <= 0.01;
+        applyMasterVolume();
+        if (!state.muted) playClick(720 + state.masterVol * 300, 0.04, 0.16);
+        showToast(state.muted ? '🔇 音量靜音' : `🔊 音量：${Math.round(state.masterVol * 100)}%`);
+        render();
+      });
+    }
 
     document.getElementById('fan-minus').addEventListener('click', () => {
       if (!requireEngine('調整風量')) return;
@@ -2584,20 +2571,7 @@
       render();
     });
 
-    // T7 Open Lower Utility Shelf (彈出置杯架 / 無線充電座 / 音樂播放)
-    document.getElementById('btn-cupholder').addEventListener('click', () => {
-      state.cupholderOut = !state.cupholderOut;
-      playClick(state.cupholderOut ? 760 : 480, 0.08, 0.2);
-      showToast(state.cupholderOut ? '☕ Multivan 彈出式雙置杯架展開！' : '雙置杯架已收納回中控台');
-      render();
-    });
-    document.getElementById('btn-wireless').addEventListener('click', () => {
-      state.wirelessCharging = !state.wirelessCharging;
-      if (state.wirelessCharging) playChime([659.25, 1046.5], 0.14);
-      else playClick(460, 0.05, 0.14);
-      showToast(state.wirelessCharging ? '📱 無線充電座充電中 ⚡' : '已取下手機，停止無線充電');
-      render();
-    });
+
 
     document.getElementById('btn-audio-short').addEventListener('click', () => {
       if (!requireEngine('開啟音響')) return;

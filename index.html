@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Volkswagen Multivan 2024 左駕駕艙模擬器</title>
-  <meta name="description" content="忠實還原 2024 白色 Volkswagen Multivan (T7) 左駕實車一體式底圖駕艙模擬器 PWA：3D 海岸公路、比例擬真白色引擎蓋、真轉向 VW 方向盤、煞車油門踏板、10.25 吋 Digital Cockpit Pro、DSG 線傳排檔、10 吋 Discover Pro、電動側滑門與尾門、IQ.Drive、以及實車輪廓上下雙層手套箱。" />
+  <meta name="description" content="忠實還原 2024 白色 Volkswagen Multivan (T7) Life 左駕實車一體式底圖駕艙模擬器 PWA：3D 海岸公路、真轉向 VW 方向盤、煞車油門踏板、10.25 吋 Digital Cockpit Pro、DSG 線傳排檔、10 吋 Discover Pro、電動側滑門與尾門、雙區恆溫空調與實車輪廓上下雙層手套箱。" />
   <meta name="theme-color" content="#060910" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Multivan 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=8" />
+  <link rel="manifest" href="./manifest.json?v=9" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=5" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
   <div class="rotate-overlay" id="rotate-overlay">
     <div class="rotate-icon">📱</div>
     <h2>請將 iPhone 橫放啟動駕艙</h2>
-    <p>橫放就能看到整台 2024 白色 Volkswagen Multivan (T7) 實車中控與前擋公路視野喔！</p>
+    <p>橫放就能看到整台 2024 白色 Volkswagen Multivan (T7) Life 實車中控與前擋公路視野喔！</p>
     <button class="rotate-dismiss" id="rotate-dismiss" type="button">先以目前方向預覽</button>
   </div>
 
@@ -43,8 +43,8 @@
     <audio id="sfx-player" playsinline webkit-playsinline preload="auto" style="display:none"></audio>
 
     <!-- =====================================================
-         2024 VOLKSWAGEN MULTIVAN (T7) LIFE PURE WHITE LHD COCKPIT (v8)
-         Taiwan Life Matte-Silver/Dark-Gray Trim + Evoque-Ratio Windshield
+         2024 VOLKSWAGEN MULTIVAN (T7) LIFE PURE WHITE LHD COCKPIT (v9)
+         Clean 3-Row Center Lower Console (Dual-Zone Temp / 頭燈·音樂·AUTO·下雨 / Volume Slider)
          ===================================================== -->
     <section class="cockpit-unified dcc-comfort engine-off" id="cockpit-root" aria-label="2024 白色 Volkswagen Multivan T7 Life 實車底圖互動駕艙模擬器">
       <div class="cockpit-stage" id="cockpit-stage">
@@ -54,10 +54,6 @@
           <canvas id="road-canvas"></canvas>
           <img class="windshield-img" id="windshield-img" src="./assets/hood_overlay.png?v=6" alt="2024 白色 Volkswagen Multivan 引擎蓋與前擋視野" />
           <div class="iq-light-beam" id="iq-light-beam"></div>
-          <div class="iq-lane-overlay" id="iq-lane-overlay">
-            <span class="lane-guide lane-l"></span>
-            <span class="lane-guide lane-r"></span>
-          </div>
           <div class="dcc-tint" id="dcc-tint"></div>
           <div class="sunglasses-tint" id="sunglasses-tint"></div>
           <div class="flashlight-beam" id="flashlight-beam"></div>
@@ -110,20 +106,6 @@
             <button class="wheel-turn-btn turn-l" id="sig-l" type="button" aria-label="左轉方向燈" title="左轉燈">◀</button>
             <button class="wheel-turn-btn turn-r" id="sig-r" type="button" aria-label="右轉方向燈" title="右轉燈">▶</button>
           </div>
-        </div>
-
-        <!-- =====================================================
-             B1. FAR-LEFT VW LIGHTING & WEATHER PANEL (Headlight & Rain Only)
-             ===================================================== -->
-        <div class="vw-light-panel" aria-label="方向盤左側 VW 頭燈與天氣面板">
-          <button class="lt-btn" id="btn-iqlight" type="button" title="IQ.Light 矩陣頭燈">
-            <span class="lt-ico">💡</span>
-            <span class="lt-txt">頭燈</span>
-          </button>
-          <button class="lt-btn" id="btn-rain" type="button" title="模擬下雨天氣">
-            <span class="lt-ico">🌧</span>
-            <span class="lt-txt">下雨</span>
-          </button>
         </div>
 
         <!-- =====================================================
@@ -337,24 +319,20 @@
         </div>
 
         <!-- =====================================================
-             G. CENTER LOWER CONSOLE STACK (VW Touch Sliders + Shortcuts + 3-Button Utility Shelf)
+             G. CENTER LOWER CONSOLE STACK (Clean 3-Row Layout!)
+             Row 1: Dual-Zone Temp (spaced cleanly in center)
+             Row 2: 頭燈 · 音樂 · AUTO · 下雨
+             Row 3: Volume Bar (− [slim track] +)
              ===================================================== -->
-        <div class="center-lower-stack" aria-label="Multivan T7 觸控滑條、快捷鍵與開放式置物機能區">
-          <div class="vw-touch-slider-bar" aria-label="VW 溫度與音量觸控滑條">
+        <div class="center-lower-stack" aria-label="Multivan T7 雙區恆溫、常用功能與音量控制區">
+          <!-- Row 1: Dual-Zone Temperature with clean center spacing -->
+          <div class="dual-temp-row" aria-label="雙區恆溫空調控制">
             <div class="slider-group slider-temp">
               <button class="sl-step sl-cool" id="temp-l-minus" type="button" aria-label="左區降溫">−</button>
               <span class="sl-val" id="dial-val-l">23°</span>
               <button class="sl-step sl-warm" id="temp-l-plus" type="button" aria-label="左區升溫">+</button>
             </div>
-
-            <div class="slider-group slider-vol">
-              <button class="sl-step" id="vol-minus" type="button" aria-label="降低音量">🔉</button>
-              <div class="vol-track" id="vol-track" title="音量條">
-                <div class="vol-fill" id="vol-fill" style="width: 75%;"></div>
-              </div>
-              <button class="sl-step" id="vol-plus" type="button" aria-label="提高音量">🔊</button>
-            </div>
-
+            <div class="dual-temp-spacer" aria-hidden="true"></div>
             <div class="slider-group slider-temp">
               <button class="sl-step sl-cool" id="temp-r-minus" type="button" aria-label="右區降溫">−</button>
               <span class="sl-val" id="dial-val-r">23°</span>
@@ -362,42 +340,44 @@
             </div>
           </div>
 
-          <div class="t7-shortcut-strip">
-            <button class="hw-btn" id="btn-clima-key" type="button">
+          <!-- Row 2: 頭燈 · 音樂 · AUTO · 下雨 -->
+          <div class="t7-quick-row" aria-label="頭燈、音樂、AUTO、下雨功能鍵">
+            <button class="hw-btn quick-btn" id="btn-iqlight" type="button" title="IQ.Light 矩陣頭燈">
               <span class="led"></span>
-              <span>CLIMA</span>
-              <span class="hw-sub">空調</span>
+              <span class="q-ico">💡</span>
+              <span class="q-txt">頭燈</span>
             </button>
-            <button class="hw-btn btn-auto-key" id="btn-auto" type="button">
+            <button class="hw-btn quick-btn" id="btn-audio-short" type="button" title="音樂播放">
               <span class="led"></span>
-              <span>AUTO</span>
+              <span class="q-ico">🎵</span>
+              <span class="q-txt" id="audio-short-txt">音樂</span>
+            </button>
+            <button class="hw-btn quick-btn btn-auto-key" id="btn-auto" type="button" title="AUTO 23°C 恆溫空調">
+              <span class="led"></span>
+              <span class="q-main">AUTO</span>
               <span class="hw-sub">23°·2格</span>
             </button>
-            <button class="hw-btn" id="btn-mode-key" type="button">
+            <button class="hw-btn quick-btn" id="btn-rain" type="button" title="模擬下雨天氣">
               <span class="led"></span>
-              <span>MODE</span>
-              <span class="hw-sub" id="mode-key-sub">舒適</span>
-            </button>
-            <button class="hw-btn" id="btn-assist-key" type="button">
-              <span class="led"></span>
-              <span>ASSIST</span>
-              <span class="hw-sub">車道</span>
+              <span class="q-ico">🌧</span>
+              <span class="q-txt">下雨</span>
             </button>
           </div>
 
-          <div class="t7-lower-shelf" aria-label="Multivan T7 下方置物與便利機能區">
-            <button class="shelf-btn" id="btn-cupholder" type="button">
-              <span class="shelf-ico" id="cup-ico">☕</span>
-              <span class="shelf-txt" id="cup-txt">彈出置杯架</span>
-            </button>
-            <button class="shelf-btn" id="btn-wireless" type="button">
-              <span class="shelf-ico" id="phone-ico">📱</span>
-              <span class="shelf-txt" id="phone-txt">無線充電座</span>
-            </button>
-            <button class="shelf-btn" id="btn-audio-short" type="button">
-              <span class="shelf-ico">🎵</span>
-              <span class="shelf-txt" id="audio-short-txt">音樂播放</span>
-            </button>
+          <!-- Row 3: Volume (− [slim horizontal bar] +) -->
+          <div class="volume-row" aria-label="主音量控制條">
+            <button class="vol-step" id="vol-minus" type="button" aria-label="降低音量">−</button>
+            <div class="vol-center">
+              <div class="vol-label-row">
+                <span class="vol-ico">🔊</span>
+                <span class="vol-lbl">音量</span>
+                <span class="vol-pct" id="vol-pct">75%</span>
+              </div>
+              <div class="vol-track" id="vol-track" title="音量條">
+                <div class="vol-fill" id="vol-fill" style="width: 75%;"></div>
+              </div>
+            </div>
+            <button class="vol-step" id="vol-plus" type="button" aria-label="提高音量">+</button>
           </div>
         </div>
 
@@ -459,6 +439,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

@@ -1060,7 +1060,10 @@ html, body {
 }
 
 /* =========================================================
-   G. CENTER LOWER CONSOLE STACK (x=45.2%..65.6%, y=56.8%..98.8%)
+   G. CENTER LOWER CONSOLE STACK (x=45.5%..64.3%, y=63.8%..99.2%)
+   Row 1: Dual-Zone Temp with clean center gap
+   Row 2: 頭燈 · 音樂 · AUTO · 下雨
+   Row 3: Volume (− [slim horizontal track] +)
    ========================================================= */
 .center-lower-stack {
   position: absolute;
@@ -1072,59 +1075,162 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.6cqh;
-  padding: 0.7cqh 0.45cqw;
+  gap: 0.7cqh;
+  padding: 0.75cqh 0.48cqw;
   border-radius: 0.95cqw;
   background: linear-gradient(180deg, rgba(16, 21, 30, 0.94) 0%, rgba(9, 12, 18, 0.96) 100%);
   border: 1.3px solid rgba(120, 178, 232, 0.34);
   box-shadow: 0 0.55cqw 1.45cqw rgba(0, 0, 0, 0.86);
 }
 
-.vw-touch-slider-bar {
-  flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 0.3cqw;
-  padding: 0.35cqh 0.32cqw; border-radius: 0.62cqw;
-  background: rgba(7, 11, 18, 0.92); border: 1px solid rgba(110, 174, 232, 0.3);
+/* Row 1: Dual-Zone Temp spaced cleanly apart in the center */
+.dual-temp-row {
+  flex: 1.05 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.4cqw;
+  padding: 0.38cqh 0.36cqw;
+  border-radius: 0.65cqw;
+  background: rgba(7, 11, 18, 0.92);
+  border: 1px solid rgba(110, 174, 232, 0.3);
 }
-.slider-group { display: flex; align-items: center; justify-content: space-between; gap: 0.14cqw; min-width: 0; }
+.dual-temp-spacer {
+  flex: 0 0 1.25cqw;
+}
+.slider-group {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.18cqw;
+  min-width: 0;
+}
 .sl-step {
-  width: 1.9cqw; height: 100%; flex: 0 0 1.9cqw; border-radius: 0.45cqw;
-  border: 1px solid rgba(140, 186, 230, 0.34); background: linear-gradient(180deg, #273242, #121822);
-  color: #eef6ff; font-size: 1.05cqw; font-weight: 900;
-  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  width: 2.25cqw;
+  height: 100%;
+  flex: 0 0 2.25cqw;
+  border-radius: 0.48cqw;
+  border: 1.1px solid rgba(140, 186, 230, 0.38);
+  background: linear-gradient(180deg, #273242, #121822);
+  color: #eef6ff;
+  font-size: 1.22cqw;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
 }
 .sl-step:active { transform: scale(0.91); }
-.sl-cool { border-color: rgba(56, 182, 255, 0.62); color: #7ad8ff; }
-.sl-warm { border-color: rgba(255, 92, 84, 0.62); color: #ff8e86; }
-.sl-val { flex: 1 1 0; text-align: center; font-size: 1.1cqw; font-weight: 900; color: #7ee0ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vol-track { flex: 1 1 0; height: 1.15cqh; border-radius: 999px; background: #1b2534; border: 1px solid rgba(110, 174, 232, 0.3); overflow: hidden; }
-.vol-fill { height: 100%; background: linear-gradient(90deg, #38b6ff, #8cf0ff); border-radius: 999px; transition: width 0.15s ease; }
-
-.t7-shortcut-strip { flex: 1.08 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.32cqw; }
-
-/* 3 Large Clean Utility Shelf Buttons (Ambient Removed!) */
-.t7-lower-shelf { flex: 1.08 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.36cqw; }
-.shelf-btn {
-  border-radius: 0.65cqw; border: 1.2px solid rgba(120, 176, 228, 0.34);
-  background: linear-gradient(180deg, #252e3c 0%, #11161f 100%); color: #e4f0fc;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.22cqh; cursor: pointer; padding: 0.2cqh 0.2cqw;
-  transition: transform 0.08s, border-color 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.2s;
+.sl-cool { border-color: rgba(56, 182, 255, 0.66); color: #7ad8ff; }
+.sl-warm { border-color: rgba(255, 92, 84, 0.66); color: #ff8e86; }
+.sl-val {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 1.24cqw;
+  font-weight: 900;
+  color: #7ee0ff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.shelf-btn:active { transform: scale(0.93); }
-.shelf-ico { font-size: 1.2cqw; line-height: 1; }
-.shelf-txt { font-size: 0.78cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
-.shelf-btn.active {
-  border-color: var(--vw-blue); background: linear-gradient(180deg, rgba(56, 182, 255, 0.36), rgba(14, 62, 108, 0.78));
-  color: #ffffff; box-shadow: 0 0 0.7cqw var(--vw-blue-glow);
+
+/* Row 2: 頭燈 · 音樂 · AUTO · 下雨 */
+.t7-quick-row {
+  flex: 1.2 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.34cqw;
+}
+.quick-btn {
+  gap: 0.14cqh;
+  padding: 0.22cqh 0.16cqw;
+}
+.q-ico { font-size: 1.18cqw; line-height: 1; }
+.q-txt { font-size: 0.78cqw; font-weight: 800; line-height: 1.05; white-space: nowrap; }
+.q-main { font-size: 0.9cqw; font-weight: 900; line-height: 1; letter-spacing: 0.03em; }
+
+/* Row 3: Slim Volume Bar with − and + buttons on both sides */
+.volume-row {
+  flex: 0.95 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.48cqw;
+  padding: 0.36cqh 0.4cqw;
+  border-radius: 0.65cqw;
+  background: rgba(7, 11, 18, 0.92);
+  border: 1px solid rgba(110, 174, 232, 0.3);
+}
+.vol-step {
+  width: 2.7cqw;
+  height: 100%;
+  flex: 0 0 2.7cqw;
+  border-radius: 0.52cqw;
+  border: 1.2px solid rgba(136, 184, 232, 0.46);
+  background: linear-gradient(180deg, #2a3648 0%, #131924 100%);
+  color: #eef6ff;
+  font-size: 1.32cqw;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition: transform 0.08s, border-color 0.15s, background 0.15s;
+}
+.vol-step:active {
+  transform: scale(0.91);
+  border-color: var(--vw-blue);
+  background: linear-gradient(180deg, rgba(56, 182, 255, 0.42), rgba(14, 62, 108, 0.8));
+}
+.vol-center {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.42cqh;
+  padding: 0 0.2cqw;
+}
+.vol-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68cqw;
+  font-weight: 800;
+  color: #a8c6e4;
+  line-height: 1;
+}
+.vol-ico { font-size: 0.78cqw; }
+.vol-lbl { letter-spacing: 0.08em; color: #d6eafc; }
+.vol-pct { font-variant-numeric: tabular-nums; color: #7ee0ff; }
+.vol-track {
+  width: 100%;
+  height: 0.68cqh;
+  border-radius: 999px;
+  background: #1b2534;
+  border: 1px solid rgba(110, 174, 232, 0.36);
+  overflow: hidden;
+  cursor: pointer;
+}
+.vol-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38b6ff, #8cf0ff);
+  border-radius: 999px;
+  box-shadow: 0 0 0.5cqw rgba(56, 182, 255, 0.7);
+  transition: width 0.14s ease;
 }
 
 .cockpit-unified.engine-off .dsg-btn:not([data-gear="P"]),
+.cockpit-unified.engine-off #btn-iqlight,
 .cockpit-unified.engine-off #btn-ac,
 .cockpit-unified.engine-off #btn-auto,
 .cockpit-unified.engine-off #btn-auto-screen,
-.cockpit-unified.engine-off #btn-clima-key,
-.cockpit-unified.engine-off #btn-mode-key,
-.cockpit-unified.engine-off #btn-assist-key,
 .cockpit-unified.engine-off #btn-audio-short,
 .cockpit-unified.engine-off .slider-temp .sl-step,
 .cockpit-unified.engine-off .wheel-turn-btn,

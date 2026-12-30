@@ -1,10 +1,10 @@
-const CACHE_NAME = 'multivan-cockpit-v8';
+const CACHE_NAME = 'multivan-cockpit-v9';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=8',
-  './app.js?v=8',
-  './manifest.json?v=8',
+  './styles.css?v=9',
+  './app.js?v=9',
+  './manifest.json?v=9',
   './assets/dashboard_multivan_nowheel.png?v=8',
   './assets/steering_wheel.png',
   './assets/hood_overlay.png?v=6',
