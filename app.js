@@ -2,20 +2,8 @@
   'use strict';
 
   /* =========================================================
-     STATE — 2024 Pure White Volkswagen Multivan (T7) LHD (v5)
+     STATE — 2024 Pure White Volkswagen Multivan (T7) LHD (v6)
      ========================================================= */
-  const MOOD_PRESETS = [
-    { id: 'blue',   label: '冰川藍' },
-    { id: 'green',  label: '森林綠' },
-    { id: 'red',    label: '熱情紅' },
-    { id: 'amber',  label: '暖日橘' },
-    { id: 'purple', label: '星際紫' },
-    { id: 'pink',   label: '櫻花粉' },
-    { id: 'cyan',   label: '極光青' },
-    { id: 'white',  label: '純淨白' },
-    { id: 'off',    label: '關閉' }
-  ];
-
   const DCC_ORDER = ['eco', 'comfort', 'sport', 'individual'];
   const DCC_INFO = {
     eco:        { short: '節能', label: '節能 Eco',        cruise: 26, maxD: 88,  bump: 0.65, tint: 'rgba(34, 211, 122, 0.05)',  humMult: 0.90 },
@@ -45,8 +33,6 @@
     tailgateOpen: false,
     cupholderOut: false,
     wirelessCharging: false,
-    moodIndex: 0,
-    moodAuto: false,
     upperBoxOpen: false,
     gloveboxOpen: false,
     acOn: false,
@@ -56,9 +42,6 @@
     passengerTemp: 23,
     fanLevel: 0,
     recirc: false,
-    frontDefrost: false,
-    rearDefrost: false,
-    prevClimateBeforeDefrost: null,
     autoStartedClimateByAC: false,
     hazardOn: false,
     signal: null,
@@ -99,8 +82,6 @@
   let blinkerTimer = null;
   let blinkerPhase = false;
   let parkBeepTimer = null;
-  let moodAutoTimer = null;
-  let moodHue = 200;
 
   function setAudioSessionType(type) {
     try {
@@ -194,7 +175,6 @@
     stopEngineHumNow();
     if (blinkerTimer) { clearInterval(blinkerTimer); blinkerTimer = null; }
     if (parkBeepTimer) { clearInterval(parkBeepTimer); parkBeepTimer = null; }
-    if (moodAutoTimer) { clearInterval(moodAutoTimer); moodAutoTimer = null; }
     stopHtmlSfx();
     if (audioCtx && audioCtx.state === 'running') {
       try { audioCtx.suspend().catch(() => {}); } catch (_) {}
@@ -213,7 +193,6 @@
     syncBlinkerTimer();
     syncRadioTimer();
     syncReverseBeep();
-    syncMoodAutoTimer();
     updateEngineHumAudio();
   }
 
@@ -770,35 +749,6 @@
     engineHumNode.frequency.setTargetAtTime(freq, ctx.currentTime, 0.1);
     engineHumFilter.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.1);
     engineHumGain.gain.setTargetAtTime(gain, ctx.currentTime, 0.1);
-  }
-
-  function syncMoodAutoTimer() {
-    const cockpit = document.getElementById('cockpit-root');
-    const active = state.engineOn && state.moodAuto && !isPageHidden && !document.hidden;
-    if (active && !moodAutoTimer) {
-      const applyHue = () => {
-        if (!cockpit) return;
-        const h = Math.round(moodHue % 360);
-        cockpit.style.setProperty('--mood-color', `hsl(${h}, 96%, 60%)`);
-        cockpit.style.setProperty('--mood-soft', `hsla(${h}, 96%, 60%, 0.30)`);
-      };
-      applyHue();
-      moodAutoTimer = setInterval(() => {
-        if (!state.engineOn || !state.moodAuto || isPageHidden || document.hidden) return;
-        moodHue = (moodHue + 2.2) % 360;
-        applyHue();
-      }, 45);
-    } else if (!active && moodAutoTimer) {
-      clearInterval(moodAutoTimer);
-      moodAutoTimer = null;
-      if (cockpit && !state.moodAuto) {
-        cockpit.style.removeProperty('--mood-color');
-        cockpit.style.removeProperty('--mood-soft');
-      }
-    } else if (!state.moodAuto && cockpit) {
-      cockpit.style.removeProperty('--mood-color');
-      cockpit.style.removeProperty('--mood-soft');
-    }
   }
 
   function syncBlinkerTimer() {
@@ -2110,15 +2060,11 @@
   function render() {
     const cockpit = document.getElementById('cockpit-root');
     const dcc = DCC_INFO[state.dccMode];
-    const mood = MOOD_PRESETS[state.moodIndex];
 
     if (cockpit) {
       cockpit.classList.toggle('engine-off', !state.engineOn);
       DCC_ORDER.forEach((m) => cockpit.classList.remove(`dcc-${m}`));
       cockpit.classList.add(`dcc-${state.dccMode}`);
-      MOOD_PRESETS.forEach((m) => cockpit.classList.remove(`mood-${m.id}`));
-      cockpit.classList.add(`mood-${mood.id}`);
-      if (state.moodAuto) cockpit.classList.remove('mood-off');
     }
 
     document.getElementById('hud-engine-dot').classList.toggle('on', state.engineOn);
@@ -2147,10 +2093,8 @@
     document.getElementById('sunglasses-tint').classList.toggle('on', state.sunglassesOn);
     document.getElementById('flashlight-beam').classList.toggle('on', state.flashlightOn);
 
-    // Far-Left VW Lighting & Defrost Panel
+    // Far-Left VW Lighting & Weather Panel
     document.getElementById('btn-iqlight').classList.toggle('on-blue', state.engineOn && state.iqLightOn);
-    document.getElementById('btn-fdefrost').classList.toggle('on-amber', state.engineOn && state.frontDefrost);
-    document.getElementById('btn-rdefrost').classList.toggle('on-amber', state.engineOn && state.rearDefrost);
     document.getElementById('btn-rain').classList.toggle('on-blue', state.rainOn);
 
     // 3-Zone Climatronic & VW Touch Sliders
@@ -2215,22 +2159,13 @@
       c.classList.toggle('active', c.dataset.dcc === state.dccMode);
     });
 
-    // T7 Lower Utility Shelf (置杯架 / 無線充 / 氣氛燈 [8色+長按多彩] / 音響)
+    // T7 Lower Utility Shelf (彈出置杯架 / 無線充電座 / 音樂播放)
     document.getElementById('btn-cupholder').classList.toggle('active', state.cupholderOut);
-    document.getElementById('cup-txt').textContent = state.cupholderOut ? '收置杯' : '置杯架';
+    document.getElementById('cup-txt').textContent = state.cupholderOut ? '收起置杯架' : '彈出置杯架';
     document.getElementById('btn-wireless').classList.toggle('active', state.wirelessCharging);
-    document.getElementById('phone-txt').textContent = state.wirelessCharging ? '充電中' : '無線充';
-
-    const ambBtn = document.getElementById('btn-ambient');
-    ambBtn.classList.toggle('mood-active', state.engineOn && (state.moodAuto || mood.id !== 'off'));
-    ambBtn.classList.toggle('mood-auto', state.engineOn && state.moodAuto);
-    document.getElementById('ambient-txt').textContent = state.moodAuto
-      ? '🌈多彩'
-      : (mood.id === 'off' ? '氣氛關' : mood.label);
-    syncMoodAutoTimer();
-
+    document.getElementById('phone-txt').textContent = state.wirelessCharging ? '無線充電中' : '無線充電座';
     document.getElementById('btn-audio-short').classList.toggle('active', state.engineOn && state.radioPlaying);
-    document.getElementById('audio-short-txt').textContent = state.engineOn && state.radioPlaying ? '播放中' : '音響';
+    document.getElementById('audio-short-txt').textContent = state.engineOn && state.radioPlaying ? '音樂播放中' : '音樂播放';
 
     // Synced Blinkers, Reverse Beep, Radio
     syncBlinkerTimer();
@@ -2311,40 +2246,9 @@
     render();
   }
 
-  function cycleMoodLight() {
-    if (!requireEngine('切換車室氣氛燈')) return;
-    if (state.moodAuto) {
-      state.moodAuto = false;
-      playClick(880, 0.05, 0.18);
-      showToast(`✨ 已切回單色氣氛燈：${MOOD_PRESETS[state.moodIndex].label}（長按開啟多彩）`);
-      render();
-      return;
-    }
-    state.moodIndex = (state.moodIndex + 1) % MOOD_PRESETS.length;
-    const mood = MOOD_PRESETS[state.moodIndex];
-    playClick(mood.id === 'off' ? 440 : 980, 0.05, 0.18);
-    showToast(mood.id === 'off' ? '💡 車室氣氛燈已關閉（長按可開多彩）' : `✨ VW 30 色氣氛燈：${mood.label}（長按多彩變換）`);
-    render();
-  }
-
-  function toggleMoodAuto() {
-    if (!requireEngine('開啟多彩氣氛燈')) return;
-    state.moodAuto = !state.moodAuto;
-    if (state.moodAuto) {
-      if (MOOD_PRESETS[state.moodIndex].id === 'off') state.moodIndex = 0;
-      playChime([523.25, 659.25, 783.99, 1046.5], 0.16);
-      showToast('🌈 VW 氣氛燈彩虹多彩自動變換啟動！（短按切回單色）');
-    } else {
-      playClick(640, 0.05, 0.16);
-      showToast(`✨ 已切回單色氣氛燈：${MOOD_PRESETS[state.moodIndex].label}`);
-    }
-    render();
-  }
-
   function triggerAutoClimate() {
     if (!requireEngine('開啟三區恆溫空調')) return;
     state.autoStartedClimateByAC = false;
-    state.frontDefrost = false;
     if (state.autoMode && state.climatePower && state.driverTemp === 23 && state.passengerTemp === 23 && state.fanLevel === 2) {
       state.climatePower = false;
       state.autoMode = false;
@@ -2444,8 +2348,6 @@
         state.acOn = false;
         state.fanLevel = 0;
         state.recirc = false;
-        state.frontDefrost = false;
-        state.rearDefrost = false;
         state.autoStartedClimateByAC = false;
         state.signal = null;
         state.wiperMode = 0;
@@ -2560,42 +2462,12 @@
       else togglePowerDoor('right');
     });
 
-    // Far-Left VW Capacitive Lighting & Defrost Panel
+    // Far-Left VW Lighting & Weather Panel
     document.getElementById('btn-iqlight').addEventListener('click', () => {
       if (!requireEngine('開啟 IQ.Light 頭燈')) return;
       state.iqLightOn = !state.iqLightOn;
       playClick(920, 0.055, 0.18);
       showToast(state.iqLightOn ? '💡 IQ.Light LED 矩陣頭燈開啟！' : 'IQ.Light 頭燈已關閉');
-      render();
-    });
-    document.getElementById('btn-fdefrost').addEventListener('click', () => {
-      if (!requireEngine('開啟前擋除霧')) return;
-      state.frontDefrost = !state.frontDefrost;
-      if (state.frontDefrost) {
-        state.prevClimateBeforeDefrost = {
-          climatePower: state.climatePower, autoMode: state.autoMode, acOn: state.acOn, fanLevel: state.fanLevel
-        };
-        state.climatePower = true;
-        state.autoMode = false;
-        state.acOn = true;
-        state.fanLevel = 6;
-        playClick(980, 0.06, 0.2);
-        showToast('🌬 前擋 MAX 除霧開啟（強力吹風）');
-      } else {
-        if (state.prevClimateBeforeDefrost) {
-          Object.assign(state, state.prevClimateBeforeDefrost);
-          state.prevClimateBeforeDefrost = null;
-        }
-        playClick(560, 0.05, 0.16);
-        showToast('前擋除霧已關閉');
-      }
-      render();
-    });
-    document.getElementById('btn-rdefrost').addEventListener('click', () => {
-      if (!requireEngine('開啟後擋除霧')) return;
-      state.rearDefrost = !state.rearDefrost;
-      playClick(state.rearDefrost ? 880 : 520, 0.05, 0.18);
-      showToast(state.rearDefrost ? '♨ 後擋加熱除霧開啟' : '後擋除霧已關閉');
       render();
     });
     document.getElementById('btn-rain').addEventListener('click', () => {
@@ -2665,7 +2537,6 @@
     document.getElementById('fan-minus').addEventListener('click', () => {
       if (!requireEngine('調整風量')) return;
       state.autoMode = false;
-      state.frontDefrost = false;
       state.fanLevel = Math.max(0, state.fanLevel - 1);
       if (state.fanLevel === 0) {
         state.climatePower = false;
@@ -2713,7 +2584,7 @@
       render();
     });
 
-    // T7 Open Lower Utility Shelf (置杯架 / 無線充 / 氣氛燈 [短按8色+長按多彩] / 音響)
+    // T7 Open Lower Utility Shelf (彈出置杯架 / 無線充電座 / 音樂播放)
     document.getElementById('btn-cupholder').addEventListener('click', () => {
       state.cupholderOut = !state.cupholderOut;
       playClick(state.cupholderOut ? 760 : 480, 0.08, 0.2);
@@ -2726,28 +2597,6 @@
       else playClick(460, 0.05, 0.14);
       showToast(state.wirelessCharging ? '📱 無線充電座充電中 ⚡' : '已取下手機，停止無線充電');
       render();
-    });
-
-    const ambBtnEl = document.getElementById('btn-ambient');
-    let moodHoldTimer = null;
-    let moodLongTriggered = false;
-    const clearMoodHold = () => {
-      if (moodHoldTimer) { clearTimeout(moodHoldTimer); moodHoldTimer = null; }
-    };
-    ambBtnEl.addEventListener('pointerdown', () => {
-      clearMoodHold();
-      moodLongTriggered = false;
-      moodHoldTimer = setTimeout(() => {
-        moodHoldTimer = null;
-        moodLongTriggered = true;
-        toggleMoodAuto();
-      }, 480);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => ambBtnEl.addEventListener(ev, clearMoodHold));
-    ambBtnEl.addEventListener('contextmenu', (e) => e.preventDefault());
-    ambBtnEl.addEventListener('click', () => {
-      if (moodLongTriggered) { moodLongTriggered = false; return; }
-      cycleMoodLight();
     });
 
     document.getElementById('btn-audio-short').addEventListener('click', () => {

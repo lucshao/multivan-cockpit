@@ -1,31 +1,17 @@
-/* 2024 Volkswagen Multivan (T7) Pure White LHD Photo-Locked Cockpit — v5 */
+/* 2024 Volkswagen Multivan (T7) Pure White LHD Enlarged Photo-Locked Cockpit — v6 */
 :root {
   --bg: #060910;
   --text: #f3f7fc;
   --text-muted: #98a9be;
   --vw-blue: #38b6ff;
   --vw-blue-glow: rgba(56, 182, 255, 0.62);
-  --vw-cyan: #5ce1ff;
   --vw-amber: #ff9f2e;
   --vw-green: #22d37a;
   --danger-red: #ff3b30;
   --red-glow: rgba(255, 59, 48, 0.65);
-  --mood-color: #38b6ff;
-  --mood-soft: rgba(56, 182, 255, 0.28);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
 }
-
-/* 8 High-Contrast VW Ambient Colors + Off (+ live HSL override for Auto Rainbow!) */
-.cockpit-unified.mood-blue   { --mood-color: #38b6ff; --mood-soft: rgba(56, 182, 255, 0.30); }
-.cockpit-unified.mood-green  { --mood-color: #22d37a; --mood-soft: rgba(34, 211, 122, 0.28); }
-.cockpit-unified.mood-red    { --mood-color: #ff453a; --mood-soft: rgba(255, 69, 58, 0.30); }
-.cockpit-unified.mood-amber  { --mood-color: #ff9f2e; --mood-soft: rgba(255, 159, 46, 0.30); }
-.cockpit-unified.mood-purple { --mood-color: #c06bff; --mood-soft: rgba(192, 107, 255, 0.32); }
-.cockpit-unified.mood-pink   { --mood-color: #ff5ea8; --mood-soft: rgba(255, 94, 168, 0.30); }
-.cockpit-unified.mood-cyan   { --mood-color: #00f0d4; --mood-soft: rgba(0, 240, 212, 0.28); }
-.cockpit-unified.mood-white  { --mood-color: #eef6ff; --mood-soft: rgba(238, 246, 255, 0.26); }
-.cockpit-unified.mood-off    { --mood-color: rgba(160, 186, 214, 0.28); --mood-soft: rgba(160, 186, 214, 0.04); }
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -143,7 +129,7 @@ html, body {
 
 .hud-toast {
   position: absolute;
-  top: 10px;
+  top: 8px;
   left: 50%;
   transform: translateX(-50%) translateY(-6px);
   z-index: 80;
@@ -163,9 +149,8 @@ html, body {
 .hud-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* =========================================================
-   UNIFIED PHOTO-LOCKED COCKPIT STAGE (Exact 1280 : 654 Ratio)
-   Uses CSS Container Queries (cqw / cqh) so every control stays
-   pixel-locked to the real 2024 VW Multivan T7 photo on ALL screens!
+   ENLARGED UNIFIED PHOTO-LOCKED COCKPIT STAGE (1280 : 626)
+   Cropped left/right/top so cockpit fills iPhone landscape big & bold!
    ========================================================= */
 .cockpit-unified {
   position: relative;
@@ -180,21 +165,21 @@ html, body {
 
 .cockpit-stage {
   position: relative;
-  width: min(100vw, calc(100vh * 1280 / 654));
-  height: min(100vh, calc(100vw * 654 / 1280));
+  width: min(100vw, calc(100vh * 1280 / 626));
+  height: min(100vh, calc(100vw * 626 / 1280));
   container-type: size;
   overflow: hidden;
   background: #0d1420;
   box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
 }
 
-/* LAYER 1: Live 60fps 3D Coastal Highway + Pure White Multivan Hood Overlay */
+/* LAYER 1: Live 60fps 3D Coastal Highway + Properly Proportioned Pure White Hood */
 .windshield-zone {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 46%;
+  height: 36.5%;
   z-index: 1;
   overflow: hidden;
   background: #1a2a3e;
@@ -207,12 +192,13 @@ html, body {
   z-index: 1;
   pointer-events: none;
 }
+/* Hood stays strictly inside front windshield A-pillars (x=18%..82%), lower ~26% height! */
 .windshield-img {
   position: absolute;
-  left: -3%;
-  width: 106%;
-  bottom: 8%;
-  height: 76%;
+  left: 19.0%;
+  width: 62.0%;
+  bottom: 18.0%;
+  height: 27.5%;
   object-fit: fill;
   z-index: 2;
   pointer-events: none;
@@ -236,8 +222,8 @@ html, body {
   opacity: 0;
   transition: opacity 0.35s ease;
   background:
-    radial-gradient(ellipse 30% 42% at 34% 62%, rgba(230, 248, 255, 0.52) 0%, rgba(120, 210, 255, 0.18) 45%, transparent 76%),
-    radial-gradient(ellipse 30% 42% at 66% 62%, rgba(230, 248, 255, 0.52) 0%, rgba(120, 210, 255, 0.18) 45%, transparent 76%);
+    radial-gradient(ellipse 26% 42% at 35% 60%, rgba(230, 248, 255, 0.52) 0%, rgba(120, 210, 255, 0.18) 45%, transparent 76%),
+    radial-gradient(ellipse 26% 42% at 65% 60%, rgba(230, 248, 255, 0.52) 0%, rgba(120, 210, 255, 0.18) 45%, transparent 76%);
   mix-blend-mode: screen;
 }
 .iq-light-beam.on { opacity: 1; }
@@ -253,9 +239,9 @@ html, body {
 .iq-lane-overlay.on { opacity: 1; }
 .lane-guide {
   position: absolute;
-  bottom: 34%;
+  bottom: 38%;
   width: 0.42cqw;
-  height: 36%;
+  height: 40%;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(34, 211, 122, 0.05) 0%, rgba(34, 211, 122, 0.88) 70%, rgba(140, 255, 200, 0.95) 100%);
   box-shadow: 0 0 1.0cqw rgba(34, 211, 122, 0.85);
@@ -283,8 +269,8 @@ html, body {
 .ac-breeze-bar {
   position: absolute;
   bottom: 20%;
-  left: 14%;
-  right: 14%;
+  left: 18%;
+  right: 18%;
   height: 18%;
   pointer-events: none;
   z-index: 5;
@@ -298,7 +284,7 @@ html, body {
   50% { transform: scaleY(1.25); opacity: 1; }
 }
 
-/* LAYER 2: Real 2024 VW Multivan T7 LHD Dashboard Photo */
+/* LAYER 2: Enlarged Real 2024 VW Multivan T7 LHD Dashboard Photo */
 .dashboard-photo {
   position: absolute;
   inset: 0;
@@ -309,86 +295,26 @@ html, body {
   pointer-events: none;
 }
 
-/* LAYER 2.5: Fiber-Optic Ambient LED Light Strips (A-Pillars + Cowl + High-Contrast Screen Island + Woodgrain) */
-.ambient-led-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0.96;
-  transition: opacity 0.45s ease;
-}
-.ambient-led-svg .led-halo {
-  fill: none;
-  stroke: var(--mood-color);
-  stroke-width: 8.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.68;
-  transition: stroke 0.3s ease;
-}
-.ambient-led-svg .led-core {
-  fill: none;
-  stroke: var(--mood-color);
-  stroke-width: 3.0;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.98;
-  transition: stroke 0.3s ease;
-}
-.ambient-led-svg .led-filament {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 1.05;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.72;
-}
-.cockpit-unified.engine-off .ambient-led-svg,
-.cockpit-unified.mood-off .ambient-led-svg {
-  opacity: 0;
-}
-
-.mood-ambient-glow {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 30% 20% at 52% 52%, var(--mood-soft) 0%, transparent 70%),
-    radial-gradient(ellipse 22% 16% at 27% 48%, var(--mood-soft) 0%, transparent 70%),
-    radial-gradient(ellipse 26% 14% at 75% 51%, var(--mood-soft) 0%, transparent 68%);
-  mix-blend-mode: screen;
-  opacity: 0.65;
-  transition: opacity 0.4s ease;
-}
-.cockpit-unified.engine-off .mood-ambient-glow,
-.cockpit-unified.mood-off .mood-ambient-glow {
-  opacity: 0;
-}
-
 /* =========================================================
    A. 10.25" DIGITAL COCKPIT PRO LIVE OVERLAY
-   Shines cleanly through the large upper arch of the VW steering wheel!
+   Shines clearly through the large upper arch of the VW steering wheel!
    ========================================================= */
 .driver-cluster {
   position: absolute;
-  left: 19.8%;
-  top: 44.4%;
-  width: 16.4%;
-  height: 11.4%;
+  left: 17.6%;
+  top: 36.2%;
+  width: 18.2%;
+  height: 12.8%;
   z-index: 5;
   display: grid;
   grid-template-columns: 1fr 1.28fr 1fr;
   align-items: center;
   gap: 0.25cqw;
-  padding: 0.3cqh 0.35cqw;
-  border-radius: 0.75cqw;
+  padding: 0.35cqh 0.4cqw;
+  border-radius: 0.8cqw;
   background: radial-gradient(ellipse at 50% 50%, rgba(12, 22, 36, 0.96) 0%, rgba(6, 10, 18, 0.98) 100%);
-  border: 1.2px solid rgba(56, 182, 255, 0.46);
-  box-shadow: inset 0 0 1.2cqw rgba(0, 0, 0, 0.92), 0 0 0.9cqw var(--mood-soft);
+  border: 1.2px solid rgba(56, 182, 255, 0.44);
+  box-shadow: inset 0 0 1.2cqw rgba(0, 0, 0, 0.92);
 }
 .driver-cluster.digital-view .gauge-slot { opacity: 0.28; }
 
@@ -430,8 +356,8 @@ html, body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 0.55cqw;
-  height: 0.55cqw;
+  width: 0.6cqw;
+  height: 0.6cqw;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #dce8f6;
@@ -441,7 +367,7 @@ html, body {
   bottom: 10%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.44cqw;
+  font-size: 0.48cqw;
   font-weight: 800;
   color: #8cc2eb;
   letter-spacing: 0.04em;
@@ -456,7 +382,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 0.2cqh 0.2cqw;
+  padding: 0.22cqh 0.22cqw;
   cursor: pointer;
   color: #eef6ff;
 }
@@ -465,32 +391,28 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.68cqw;
+  font-size: 0.74cqw;
   line-height: 1;
 }
 .blinker { color: rgba(34, 211, 122, 0.18); transition: color 0.08s, text-shadow 0.08s; }
 .blinker.active { color: var(--vw-green); text-shadow: 0 0 0.6cqw var(--vw-green); }
-.cluster-epb {
-  font-size: 0.56cqw;
-  font-weight: 900;
-  color: rgba(255, 59, 48, 0.22);
-}
+.cluster-epb { font-size: 0.62cqw; font-weight: 900; color: rgba(255, 59, 48, 0.22); }
 .cluster-epb.on { color: #ff5b52; text-shadow: 0 0 0.45cqw rgba(255, 59, 48, 0.9); }
 
 .cluster-gear {
-  font-size: 1.05cqw;
+  font-size: 1.15cqw;
   font-weight: 900;
   color: #66d4ff;
   line-height: 1;
   text-shadow: 0 0 0.5cqw var(--vw-blue-glow);
 }
 .cluster-speed-dig {
-  font-size: 0.68cqw;
+  font-size: 0.74cqw;
   font-weight: 800;
   color: #eef6ff;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  padding: 0.08cqh 0.25cqw;
+  padding: 0.08cqh 0.28cqw;
   border-radius: 0.25cqw;
   white-space: nowrap;
 }
@@ -500,7 +422,7 @@ html, body {
   box-shadow: 0 0 0.45cqw rgba(255, 59, 48, 0.65);
 }
 .cluster-sub {
-  font-size: 0.46cqw;
+  font-size: 0.5cqw;
   font-weight: 700;
   color: #88b5da;
   letter-spacing: 0.05em;
@@ -509,15 +431,13 @@ html, body {
 }
 
 /* =========================================================
-   B. REAL ROTATING 2024 VW FLAT-BOTTOM STEERING WHEEL
-   Raised slightly for prominent VW emblem; clear of left panel,
-   START button, wiper stalk, and lower footwell pedals!
+   B. REAL ROTATING 2024 VW FLAT-BOTTOM STEERING WHEEL (ENLARGED!)
    ========================================================= */
 .wheel-interactive-zone {
   position: absolute;
-  left: 26.2%;
-  top: 63.2%;
-  width: 22.2%;
+  left: 24.8%;
+  top: 58.6%;
+  width: 24.2%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -546,7 +466,6 @@ html, body {
   -webkit-user-drag: none;
 }
 
-/* Invisible horn hotspot right over the central VW emblem (rotates with wheel!) */
 .wheel-horn-hotspot {
   position: absolute;
   left: 50%;
@@ -566,7 +485,6 @@ html, body {
   box-shadow: 0 0 1.6cqw var(--vw-blue-glow);
 }
 
-/* ONLY Left & Right Turn Signal Buttons mounted directly on the rotating VW spokes */
 .wheel-turn-btn {
   position: absolute;
   top: 51.5%;
@@ -578,7 +496,7 @@ html, body {
   border: 1.5px solid rgba(180, 212, 240, 0.65);
   background: radial-gradient(circle at 38% 30%, #344154 0%, #131922 75%, #0a0d12 100%);
   color: #eef6ff;
-  font-size: 1.25cqw;
+  font-size: 1.35cqw;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -591,10 +509,7 @@ html, body {
 .wheel-turn-btn.turn-l { left: 19.6%; }
 .wheel-turn-btn.turn-r { left: 80.4%; }
 .wheel-turn-btn:active { transform: translate(-50%, -50%) scale(0.9); }
-.wheel-turn-btn.armed {
-  border-color: rgba(34, 211, 122, 0.58);
-  color: rgba(158, 255, 201, 0.78);
-}
+.wheel-turn-btn.armed { border-color: rgba(34, 211, 122, 0.58); color: rgba(158, 255, 201, 0.78); }
 .wheel-turn-btn.blink-lit {
   background: radial-gradient(circle at 38% 30%, rgba(34, 211, 122, 0.9), rgba(10, 128, 68, 0.98));
   border-color: #b8ffda;
@@ -603,59 +518,54 @@ html, body {
 }
 
 /* =========================================================
-   B1. FAR-LEFT VW CAPACITIVE LIGHTING & DEFROST PANEL (Multivan Signature)
-   x = 5.4%..14.4%, y = 58.2%..86.0% (strictly left of steering wheel >= 15.1%)
+   B1. FAR-LEFT VW LIGHTING & WEATHER PANEL (Headlight & Rain Only!)
+   x = 3.4%..11.8%, y = 55.0%..82.0% (strictly left of steering wheel >= 12.7%)
    ========================================================= */
 .vw-light-panel {
   position: absolute;
-  left: 5.4%;
-  width: 9.0%;
-  top: 58.2%;
-  height: 27.6%;
+  left: 3.4%;
+  width: 8.4%;
+  top: 55.0%;
+  height: 27.0%;
   z-index: 14;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 0.35cqw;
-  padding: 0.45cqh 0.35cqw;
-  border-radius: 0.85cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqh;
+  padding: 0.65cqh 0.45cqw;
+  border-radius: 0.9cqw;
   background: linear-gradient(180deg, rgba(16, 22, 32, 0.92) 0%, rgba(9, 13, 20, 0.95) 100%);
   border: 1.3px solid rgba(120, 178, 228, 0.36);
   box-shadow: 0 0.4cqw 1.1cqw rgba(0, 0, 0, 0.78);
 }
 .lt-btn {
-  border-radius: 0.55cqw;
-  border: 1.1px solid rgba(140, 188, 232, 0.28);
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 0.65cqw;
+  border: 1.2px solid rgba(140, 188, 232, 0.32);
   background: linear-gradient(180deg, #253042 0%, #111722 100%);
   color: #dce9f7;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.12cqh;
+  gap: 0.25cqh;
   cursor: pointer;
-  padding: 0.1cqw;
+  padding: 0.2cqw;
   transition: transform 0.08s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 .lt-btn:active { transform: scale(0.92); }
-.lt-ico { font-size: 1.05cqw; line-height: 1; }
-.lt-txt { font-size: 0.64cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
+.lt-ico { font-size: 1.45cqw; line-height: 1; }
+.lt-txt { font-size: 0.86cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
 .lt-btn.on-blue {
   border-color: var(--vw-blue);
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.42), rgba(14, 72, 118, 0.72));
+  background: linear-gradient(180deg, rgba(56, 182, 255, 0.44), rgba(14, 72, 118, 0.76));
   color: #ffffff;
-  box-shadow: 0 0 0.7cqw var(--vw-blue-glow);
-}
-.lt-btn.on-amber {
-  border-color: var(--vw-amber);
-  background: linear-gradient(180deg, rgba(255, 159, 46, 0.45), rgba(132, 66, 8, 0.74));
-  color: #fff6e5;
-  box-shadow: 0 0 0.7cqw rgba(255, 159, 46, 0.62);
+  box-shadow: 0 0 0.75cqw var(--vw-blue-glow);
 }
 
 /* =========================================================
    B2. INTERACTIVE FOOTWELL PEDALS (BRAKE & GAS)
-   Strictly below flat-bottom wheel rim (<= 84%) & left of stalk (>= 39.2%)!
+   Strictly below flat-bottom wheel rim (<= 83.4%) & left of stalk (>= 38.2%)!
    ========================================================= */
 .foot-pedal {
   position: absolute;
@@ -665,14 +575,14 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 0.42cqh 0.28cqw 0.44cqh;
+  padding: 0.45cqh 0.3cqw 0.48cqh;
   cursor: pointer;
   touch-action: none;
   color: #f4f8fc;
   background:
     linear-gradient(155deg, rgba(232, 238, 246, 0.36) 0%, rgba(145, 156, 170, 0.24) 45%, rgba(40, 46, 56, 0.9) 100%),
     linear-gradient(180deg, #3b424d 0%, #161a20 100%);
-  border-radius: 0.75cqw 0.75cqw 0.48cqw 0.48cqw;
+  border-radius: 0.78cqw 0.78cqw 0.5cqw 0.5cqw;
   box-shadow:
     0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88),
     inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
@@ -681,24 +591,18 @@ html, body {
   transform-origin: center bottom;
 }
 .pedal-brake {
-  left: 26.8%;
-  width: 5.8%;
-  height: 10.2%;
+  left: 24.8%;
+  width: 6.4%;
+  height: 11.4%;
   border: 1.5px solid rgba(255, 92, 84, 0.82);
-  box-shadow:
-    0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88),
-    0 0 0.7cqw rgba(255, 59, 48, 0.28),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88), 0 0 0.7cqw rgba(255, 59, 48, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
 }
 .pedal-gas {
-  left: 33.2%;
-  width: 5.1%;
-  height: 12.2%;
+  left: 31.8%;
+  width: 5.6%;
+  height: 13.4%;
   border: 1.5px solid rgba(58, 224, 134, 0.82);
-  box-shadow:
-    0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88),
-    0 0 0.7cqw rgba(34, 211, 122, 0.28),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0.38cqw 0.95cqw rgba(0, 0, 0, 0.88), 0 0 0.7cqw rgba(34, 211, 122, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
 }
 .pedal-ribs {
   width: 78%;
@@ -706,7 +610,7 @@ html, body {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 0.28cqw;
+  gap: 0.3cqw;
   padding: 0.08cqh 0.16cqw 0.22cqh;
   pointer-events: none;
 }
@@ -717,12 +621,12 @@ html, body {
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.85), 0 0.5px 0 rgba(255, 255, 255, 0.26);
 }
 .pedal-label {
-  font-size: 0.88cqw;
+  font-size: 0.94cqw;
   font-weight: 900;
   letter-spacing: 0.05em;
   line-height: 1;
-  padding: 0.18cqh 0.32cqw;
-  border-radius: 0.32cqw;
+  padding: 0.2cqh 0.34cqw;
+  border-radius: 0.34cqw;
   background: rgba(10, 12, 16, 0.88);
   white-space: nowrap;
   pointer-events: none;
@@ -738,11 +642,7 @@ html, body {
   box-shadow: 0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.9), 0 0 1.4cqw rgba(255, 59, 48, 0.94);
 }
 .foot-pedal.pressed.pedal-brake .pedal-label,
-.foot-pedal:active.pedal-brake .pedal-label {
-  color: #ffffff;
-  background: rgba(190, 22, 16, 0.96);
-  border-color: #ffc2be;
-}
+.foot-pedal:active.pedal-brake .pedal-label { color: #ffffff; background: rgba(190, 22, 16, 0.96); border-color: #ffc2be; }
 .foot-pedal.pressed.pedal-gas,
 .foot-pedal:active.pedal-gas {
   transform: perspective(180px) rotateX(26deg) translateY(0.46cqh) scale(0.96);
@@ -751,23 +651,18 @@ html, body {
   box-shadow: 0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.9), 0 0 1.4cqw rgba(34, 211, 122, 0.92);
 }
 .foot-pedal.pressed.pedal-gas .pedal-label,
-.foot-pedal:active.pedal-gas .pedal-label {
-  color: #ffffff;
-  background: rgba(14, 132, 68, 0.96);
-  border-color: #b8ffda;
-}
+.foot-pedal:active.pedal-gas .pedal-label { color: #ffffff; background: rgba(14, 132, 68, 0.96); border-color: #b8ffda; }
 
 /* =========================================================
-   C. START / STOP ENGINE AT REAL OEM SPOT (x=42.0%, y=66.3%)
-   Clear of steering wheel (<= 37.3%) & stalk (>= 72.0%)!
+   C. START / STOP ENGINE (x=41.2%, y=61.4%)
    ========================================================= */
 .hw-btn {
   position: relative;
-  border-radius: 0.6cqw;
+  border-radius: 0.65cqw;
   border: 1.2px solid rgba(130, 178, 228, 0.34);
   background: linear-gradient(180deg, #273140 0%, #121721 100%);
   color: #eef5fc;
-  font-size: 0.82cqw;
+  font-size: 0.88cqw;
   font-weight: 800;
   display: flex;
   flex-direction: column;
@@ -775,50 +670,38 @@ html, body {
   justify-content: center;
   line-height: 1.05;
   cursor: pointer;
-  padding: 0.18cqh 0.2cqw;
+  padding: 0.2cqh 0.22cqw;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 4px rgba(0, 0, 0, 0.55);
   transition: transform 0.08s, border-color 0.15s, background 0.15s, opacity 0.2s;
 }
 .hw-btn:active { transform: scale(0.94); }
 .hw-btn .led {
   position: absolute;
-  top: 0.28cqh;
-  right: 0.28cqw;
-  width: 0.38cqw;
-  height: 0.38cqw;
+  top: 0.3cqh;
+  right: 0.3cqw;
+  width: 0.4cqw;
+  height: 0.4cqw;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
 }
-.hw-sub { font-size: 0.58cqw; font-weight: 700; color: #9db9d6; margin-top: 0.1cqh; white-space: nowrap; }
-.hw-btn.on-blue {
-  border-color: rgba(56, 182, 255, 0.94);
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.34), rgba(14, 54, 92, 0.78));
-  color: #ffffff;
-}
+.hw-sub { font-size: 0.62cqw; font-weight: 700; color: #9db9d6; margin-top: 0.12cqh; white-space: nowrap; }
+.hw-btn.on-blue { border-color: rgba(56, 182, 255, 0.94); background: linear-gradient(180deg, rgba(56, 182, 255, 0.34), rgba(14, 54, 92, 0.78)); color: #ffffff; }
 .hw-btn.on-blue .led { background: var(--vw-blue); box-shadow: 0 0 0.5cqw var(--vw-blue); }
-.hw-btn.on-green {
-  border-color: rgba(34, 211, 122, 0.94);
-  background: linear-gradient(180deg, rgba(34, 211, 122, 0.34), rgba(12, 74, 44, 0.78));
-  color: #e8fff3;
-}
+.hw-btn.on-green { border-color: rgba(34, 211, 122, 0.94); background: linear-gradient(180deg, rgba(34, 211, 122, 0.34), rgba(12, 74, 44, 0.78)); color: #e8fff3; }
 .hw-btn.on-green .led { background: var(--vw-green); box-shadow: 0 0 0.5cqw var(--vw-green); }
-.hw-btn.on-amber {
-  border-color: rgba(255, 159, 46, 0.94);
-  background: linear-gradient(180deg, rgba(255, 159, 46, 0.34), rgba(112, 56, 8, 0.78));
-  color: #fff2df;
-}
+.hw-btn.on-amber { border-color: rgba(255, 159, 46, 0.94); background: linear-gradient(180deg, rgba(255, 159, 46, 0.34), rgba(112, 56, 8, 0.78)); color: #fff2df; }
 .hw-btn.on-amber .led { background: var(--vw-amber); box-shadow: 0 0 0.5cqw var(--vw-amber); }
 
 .hw-btn.btn-engine.start-spot {
   position: absolute;
-  left: 42.1%;
-  top: 66.2%;
-  width: 4.5%;
+  left: 41.2%;
+  top: 61.4%;
+  width: 4.8%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   z-index: 14;
   border-radius: 50%;
-  padding: 0.24cqw;
+  padding: 0.25cqw;
   background: linear-gradient(145deg, #dce5f0 0%, #8c98a8 48%, #4d5662 100%);
   border: 1.4px solid rgba(235, 245, 255, 0.85);
   box-shadow: 0 0.35cqw 0.95cqw rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.72);
@@ -838,8 +721,8 @@ html, body {
   line-height: 1.05;
 }
 .eng-word { display: block; font-weight: 800; letter-spacing: 0.04em; color: #b6c2d0; white-space: nowrap; }
-.eng-start, .eng-mid { font-size: 0.62cqw; }
-.eng-stop { font-size: 0.5cqw; letter-spacing: 0.06em; margin-top: 0.06cqh; color: #d2dce8; }
+.eng-start, .eng-mid { font-size: 0.66cqw; }
+.eng-stop { font-size: 0.52cqw; letter-spacing: 0.06em; margin-top: 0.06cqh; color: #d2dce8; }
 
 .hw-btn.btn-engine.running {
   background: linear-gradient(145deg, #e0766f 0%, #a5342d 50%, #611d19 100%);
@@ -849,10 +732,7 @@ html, body {
 .hw-btn.btn-engine.running .eng-mid { color: #ffe3e0; text-shadow: 0 0 0.6cqw rgba(255, 59, 48, 0.9); }
 .hw-btn.btn-engine.running .eng-stop { color: #f5dcd8; }
 
-.hw-btn.btn-engine.start-invite {
-  border-color: rgba(34, 211, 122, 0.95);
-  animation: startInvite 2.2s ease-in-out infinite;
-}
+.hw-btn.btn-engine.start-invite { border-color: rgba(34, 211, 122, 0.95); animation: startInvite 2.2s ease-in-out infinite; }
 .hw-btn.btn-engine.start-invite .eng-start { color: #dcffec; text-shadow: 0 0 0.55cqw rgba(34, 211, 122, 0.9); }
 @keyframes startInvite {
   0%, 100% { box-shadow: 0 0 0.5cqw rgba(34, 211, 122, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.55); }
@@ -865,24 +745,22 @@ html, body {
 }
 
 /* =========================================================
-   D. WIPER & WASHER STALK DIRECTLY BELOW START BUTTON
-   x = 39.2%..45.2% (strictly right of gas pedal <= 38.3% & left of center stack >= 46.0%)
-   y = 72.2%..98.6% (strictly below START bottom 70.7%)
+   D. WIPER & WASHER STALK (x=38.2%..44.4%, y=68.2%..98.8%)
    ========================================================= */
 .stalk-assembly {
   position: absolute;
-  left: 39.2%;
-  width: 6.0%;
-  top: 72.2%;
-  bottom: 1.4%;
+  left: 38.2%;
+  width: 6.2%;
+  top: 68.2%;
+  bottom: 1.2%;
   z-index: 14;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4cqh;
-  padding: 0.55cqh 0.3cqw;
-  border-radius: 0.9cqw;
+  gap: 0.45cqh;
+  padding: 0.6cqh 0.32cqw;
+  border-radius: 0.95cqw;
   background: rgba(12, 16, 24, 0.94);
   border: 1.3px solid rgba(56, 182, 255, 0.65);
   box-shadow: 0 0.45cqw 1.2cqw rgba(0, 0, 0, 0.8), 0 0 0.8cqw rgba(56, 182, 255, 0.22);
@@ -892,11 +770,11 @@ html, body {
   width: 100%;
   flex: 1 1 0;
   min-height: 0;
-  border-radius: 0.55cqw;
+  border-radius: 0.58cqw;
   border: 1.1px solid rgba(255, 255, 255, 0.28);
   background: linear-gradient(180deg, #2d3644 0%, #161b24 100%);
   color: #f4f8fc;
-  font-size: 0.88cqw;
+  font-size: 0.94cqw;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -917,16 +795,10 @@ html, body {
   border-color: #ffd083;
   color: #fff;
 }
-.stalk-lever-visual {
-  width: 100%;
-  flex: 0 0 2.0cqh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.stalk-lever-visual { width: 100%; flex: 0 0 2.1cqh; display: flex; align-items: center; justify-content: center; }
 .stalk-arm {
   width: 72%;
-  height: 1.3cqh;
+  height: 1.35cqh;
   border-radius: 0.35cqw 0.65cqw 0.65cqw 0.35cqw;
   background: linear-gradient(180deg, #525965 0%, #1f242c 55%, #111419 100%);
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -937,28 +809,20 @@ html, body {
   justify-content: flex-end;
   padding-right: 0.25cqw;
 }
-.stalk-arm::after { content: ""; width: 0.45cqw; height: 0.6cqh; border-radius: 0.15cqw; background: #a8b7c9; }
+.stalk-arm::after { content: ""; width: 0.48cqw; height: 0.65cqh; border-radius: 0.15cqw; background: #a8b7c9; }
 .stalk-arm.flick-up { transform: rotate(-28deg); }
 .stalk-arm.flick-down { transform: rotate(22deg); }
-.stalk-status {
-  font-size: 0.7cqw;
-  color: #9edcff;
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.05;
-  white-space: nowrap;
-}
+.stalk-status { font-size: 0.74cqw; color: #9edcff; font-weight: 700; text-align: center; line-height: 1.05; white-space: nowrap; }
 
 /* =========================================================
-   E. RED TRIANGULAR FLASHING HAZARD BUTTON ABOVE DISCOVER PRO SCREEN
-   Synced 1:1 with blinkerPhase!
+   E. RED TRIANGULAR FLASHING HAZARD BUTTON
    ========================================================= */
 .btn-hazard.hazard-top-spot {
   position: absolute;
-  left: 51.8%;
-  top: 38.0%;
-  width: 4.3%;
-  height: 5.4%;
+  left: 50.6%;
+  top: 30.8%;
+  width: 4.5%;
+  height: 5.8%;
   transform: translate(-50%, -50%);
   z-index: 15;
   border-radius: 999px;
@@ -974,12 +838,7 @@ html, body {
   transition: transform 0.08s, background 0.08s, box-shadow 0.08s, border-color 0.08s, color 0.08s;
 }
 .btn-hazard.hazard-top-spot:active { transform: translate(-50%, -50%) scale(0.92); }
-.hazard-tri-svg {
-  width: 56%;
-  height: 76%;
-  display: block;
-  filter: drop-shadow(0 0 0.25cqw rgba(255, 59, 48, 0.55));
-}
+.hazard-tri-svg { width: 56%; height: 76%; display: block; filter: drop-shadow(0 0 0.25cqw rgba(255, 59, 48, 0.55)); }
 .btn-hazard.hazard-top-spot.armed { border-color: rgba(255, 128, 120, 0.94); }
 .btn-hazard.hazard-top-spot.blink-lit {
   background: linear-gradient(180deg, #ff3b30 0%, #b5140c 100%);
@@ -990,14 +849,14 @@ html, body {
 
 /* =========================================================
    F. AUTHENTIC T7 CONTINUOUS PIANO-BLACK DIGITAL ISLAND
-   x = 39.2%..64.5%, y = 41.6%..61.6% (locked to real T7 screen island!)
+   x = 38.4%..62.8%, y = 34.4%..55.0%
    ========================================================= */
 .t7-glass-island {
   position: absolute;
-  left: 39.2%;
-  width: 25.3%;
-  top: 41.6%;
-  height: 20.0%;
+  left: 38.4%;
+  width: 24.4%;
+  top: 34.4%;
+  height: 20.6%;
   z-index: 10;
   display: grid;
   grid-template-columns: 15.5% 1fr 16.5%;
@@ -1005,26 +864,11 @@ html, body {
   padding: 0.45cqh 0.35cqw;
   border-radius: 0.9cqw;
   background: linear-gradient(180deg, rgba(16, 20, 28, 0.96) 0%, rgba(8, 11, 16, 0.98) 100%);
-  border: 1.6px solid var(--mood-color);
-  box-shadow:
-    0 0 1.1cqw var(--mood-soft),
-    0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
-}
-.cockpit-unified.engine-off .t7-glass-island,
-.cockpit-unified.mood-off .t7-glass-island {
-  border-color: rgba(155, 178, 206, 0.32);
-  box-shadow: 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.88);
+  border: 1.4px solid rgba(135, 178, 224, 0.38);
+  box-shadow: 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* Screen-Left DSG Shift-by-Wire + EPB (P) Bay */
-.t7-shifter-bay {
-  display: flex;
-  flex-direction: column;
-  gap: 0.28cqh;
-  height: 100%;
-}
+.t7-shifter-bay { display: flex; flex-direction: column; gap: 0.28cqh; height: 100%; }
 .dsg-btn, .epb-mini-btn {
   flex: 1 1 0;
   min-height: 0;
@@ -1032,7 +876,7 @@ html, body {
   border: 1px solid rgba(150, 184, 218, 0.32);
   background: linear-gradient(180deg, #27303e 0%, #11161f 100%);
   color: #b8c9dc;
-  font-size: 0.82cqw;
+  font-size: 0.86cqw;
   font-weight: 900;
   cursor: pointer;
   padding: 0;
@@ -1048,7 +892,7 @@ html, body {
   color: #ffffff;
   box-shadow: 0 0 0.65cqw var(--vw-blue-glow);
 }
-.epb-mini-btn { font-size: 0.72cqw; }
+.epb-mini-btn { font-size: 0.74cqw; }
 .epb-mini-btn.on-red {
   background: linear-gradient(180deg, rgba(255, 59, 48, 0.52), rgba(138, 18, 14, 0.84));
   border-color: #ff8c84;
@@ -1056,7 +900,6 @@ html, body {
   box-shadow: 0 0 0.65cqw var(--red-glow);
 }
 
-/* Center 10" Discover Pro Touchscreen */
 .discover-screen {
   min-width: 0;
   height: 100%;
@@ -1069,28 +912,11 @@ html, body {
   padding: 0.35cqh 0.35cqw 0.3cqh;
   gap: 0.3cqh;
 }
-.screen-content {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
+.screen-content { position: relative; flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .screen-pane { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; }
 .screen-pane.active { display: flex; }
 
-/* Home Pane */
-.home-grid {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: 1fr 1fr;
-  gap: 0.3cqw;
-}
+.home-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; gap: 0.3cqw; }
 .home-tile {
   border-radius: 0.42cqw;
   background: rgba(56, 182, 255, 0.10);
@@ -1104,68 +930,33 @@ html, body {
   color: #eef6ff;
   min-width: 0;
 }
-.tile-action { cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.tile-action { cursor: pointer; transition: background 0.15s; }
 .tile-action:active { background: rgba(56, 182, 255, 0.24); }
 .home-tile-wide { grid-column: 1 / -1; }
-.home-tile .big { font-size: 0.86cqw; font-weight: 800; color: #f4f9ff; line-height: 1.08; white-space: nowrap; }
+.home-tile .big { font-size: 0.88cqw; font-weight: 800; color: #f4f9ff; line-height: 1.08; white-space: nowrap; }
 .home-tile .sm { font-size: 0.56cqw; color: #9ec2e4; white-space: nowrap; }
 
-/* 3-Zone Climatronic Pane */
-.clima-pane {
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.35cqh;
-  padding: 0.1cqh 0.15cqw;
-}
-.clima-top-row {
-  width: 100%;
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25cqw;
-}
+.clima-pane { flex-direction: column; justify-content: space-between; gap: 0.35cqh; padding: 0.1cqh 0.15cqw; }
+.clima-top-row { width: 100%; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.25cqw; }
 .clima-zone-readout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: rgba(6, 14, 24, 0.82);
-  border: 1px solid rgba(56, 182, 255, 0.32);
-  border-radius: 0.42cqw;
-  padding: 0.2cqh 0.32cqw;
-  min-width: 2.8cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(6, 14, 24, 0.82); border: 1px solid rgba(56, 182, 255, 0.32);
+  border-radius: 0.42cqw; padding: 0.2cqh 0.3cqw; min-width: 2.7cqw;
 }
 .cz-lbl { font-size: 0.5cqw; font-weight: 700; color: #8cb7db; line-height: 1; }
 .cz-val { font-size: 1.05cqw; font-weight: 900; color: #66d4ff; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .cz-val.off { color: #506070; }
-.clima-fan-block {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.2cqh;
-}
-.clima-badges { display: flex; justify-content: center; gap: 0.28cqw; }
+.clima-fan-block { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 0.2cqh; }
+.clima-badges { display: flex; justify-content: center; gap: 0.26cqw; }
 .lcd-badge { font-size: 0.5cqw; font-weight: 800; color: #4c5d70; line-height: 1; }
 .lcd-badge.auto-on { color: #ffad42; }
 .lcd-badge.ac-on { color: var(--vw-blue); }
 .lcd-badge.recirc-on { color: var(--vw-green); }
 
 .fan-bars {
-  width: 100%;
-  flex: 1 1 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-evenly;
-  gap: 0.16cqw;
-  padding: 0.22cqh 0.25cqw;
-  background: rgba(6, 12, 20, 0.88);
-  border: 1px solid rgba(56, 182, 255, 0.25);
-  border-radius: 0.35cqw;
+  width: 100%; flex: 1 1 0; display: flex; align-items: flex-end; justify-content: space-evenly;
+  gap: 0.16cqw; padding: 0.22cqh 0.25cqw; background: rgba(6, 12, 20, 0.88);
+  border: 1px solid rgba(56, 182, 255, 0.25); border-radius: 0.35cqw;
 }
 .fan-bar { flex: 1 1 0; border-radius: 0.12cqw; background: #223042; transition: background 0.2s, box-shadow 0.2s; }
 .fan-bar:nth-child(1) { height: 24%; }
@@ -1177,51 +968,22 @@ html, body {
 .fan-bar:nth-child(7) { height: 100%; }
 .fan-bar.lit { background: var(--vw-blue); box-shadow: 0 0 0.4cqw var(--vw-blue); }
 
-.clima-touch-row {
-  width: 100%;
-  flex: 0 0 3.3cqh;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.22cqw;
-}
+.clima-touch-row { width: 100%; flex: 0 0 3.3cqh; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.2cqw; }
 .clima-chip {
-  border-radius: 0.38cqw;
-  border: 1px solid rgba(110, 174, 232, 0.38);
-  background: rgba(20, 36, 56, 0.9);
-  color: #e4f2ff;
-  font-size: 0.64cqw;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0;
-  white-space: nowrap;
+  border-radius: 0.38cqw; border: 1px solid rgba(110, 174, 232, 0.38);
+  background: rgba(20, 36, 56, 0.9); color: #e4f2ff; font-size: 0.64cqw; font-weight: 800; cursor: pointer; padding: 0; white-space: nowrap;
 }
 .clima-chip:active { transform: scale(0.93); }
-.clima-chip.active {
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.58), rgba(14, 86, 146, 0.85));
-  border-color: #9ae4ff;
-  color: #ffffff;
-}
-.clima-auto-chip.active {
-  background: linear-gradient(180deg, #ff991f, #b55800);
-  border-color: #ffd48a;
-}
+.clima-chip.active { background: linear-gradient(180deg, rgba(56, 182, 255, 0.58), rgba(14, 86, 146, 0.85)); border-color: #9ae4ff; color: #ffffff; }
+.clima-auto-chip.active { background: linear-gradient(180deg, #ff991f, #b55800); border-color: #ffd48a; }
 
-/* Navigation Map Pane */
 .nav-map { position: relative; width: 100%; height: 100%; border-radius: 0.45cqw; background: #0b1f2e; overflow: hidden; }
 .nav-map svg { width: 100%; height: 100%; }
 .nav-badge {
-  position: absolute;
-  top: 0.3cqh;
-  left: 0.4cqw;
-  font-size: 0.58cqw;
-  font-weight: 700;
-  background: rgba(8, 14, 24, 0.84);
-  padding: 0.1cqh 0.35cqw;
-  border-radius: 0.3cqw;
-  color: #8ee0ff;
+  position: absolute; top: 0.3cqh; left: 0.4cqw; font-size: 0.58cqw; font-weight: 700;
+  background: rgba(8, 14, 24, 0.84); padding: 0.1cqh 0.35cqw; border-radius: 0.3cqw; color: #8ee0ff;
 }
 
-/* Radio Pane */
 .radio-pane { flex-direction: column; justify-content: space-evenly; text-align: center; padding: 0.15cqh 0.3cqw; }
 .radio-info { display: flex; flex-direction: column; align-items: center; gap: 0.12cqh; }
 .radio-station { font-size: 0.86cqw; font-weight: 800; color: #9ce4ff; white-space: nowrap; }
@@ -1229,14 +991,8 @@ html, body {
 .radio-bottom-row { width: 100%; display: flex; align-items: center; justify-content: space-around; }
 .radio-btns { display: flex; gap: 0.35cqw; }
 .mini-ctrl {
-  border: 1px solid rgba(110, 178, 236, 0.48);
-  background: rgba(56, 182, 255, 0.18);
-  color: #eef7ff;
-  border-radius: 0.42cqw;
-  font-size: 0.82cqw;
-  font-weight: 700;
-  padding: 0.18cqh 0.52cqw;
-  cursor: pointer;
+  border: 1px solid rgba(110, 178, 236, 0.48); background: rgba(56, 182, 255, 0.18);
+  color: #eef7ff; border-radius: 0.42cqw; font-size: 0.82cqw; font-weight: 700; padding: 0.18cqh 0.52cqw; cursor: pointer;
 }
 .mini-ctrl.active { border-color: var(--vw-blue); background: rgba(56, 182, 255, 0.45); color: #fff; }
 .eq-bars { display: flex; align-items: flex-end; gap: 0.18cqw; height: 1.8cqh; }
@@ -1247,294 +1003,117 @@ html, body {
 .eq-bars.playing span:nth-child(4) { animation: eq 0.48s ease-in-out infinite alternate 0.15s; }
 @keyframes eq { from { height: 0.45cqh; } to { height: 1.8cqh; } }
 
-/* Rear Camera Pane */
 .cam-view { position: relative; width: 100%; height: 100%; background: #0c121b; border-radius: 0.45cqw; overflow: hidden; }
 #camera-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cam-rec {
-  position: absolute; top: 0.35cqh; left: 0.4cqw;
-  font-size: 0.54cqw; font-weight: 800; color: #ff5b52;
-  background: rgba(8, 12, 18, 0.82); padding: 0.08cqh 0.3cqw; border-radius: 0.25cqw;
-}
-.cam-label {
-  position: absolute; top: 0.35cqh; right: 0.4cqw;
-  font-size: 0.54cqw; color: #8ee0ff; font-weight: 700;
-  background: rgba(8, 12, 18, 0.82); padding: 0.08cqh 0.3cqw; border-radius: 0.25cqw;
-}
+.cam-rec { position: absolute; top: 0.35cqh; left: 0.4cqw; font-size: 0.54cqw; font-weight: 800; color: #ff5b52; background: rgba(8, 12, 18, 0.82); padding: 0.08cqh 0.3cqw; border-radius: 0.25cqw; }
+.cam-label { position: absolute; top: 0.35cqh; right: 0.4cqw; font-size: 0.54cqw; color: #8ee0ff; font-weight: 700; background: rgba(8, 12, 18, 0.82); padding: 0.08cqh 0.3cqw; border-radius: 0.25cqw; }
 
-/* Multivan Vehicle Status Pane (Animated Doors + Tailgate + DCC) */
-.vehicle-pane {
-  justify-content: space-between;
-  gap: 0.3cqw;
-  padding: 0.1cqh 0.15cqw;
-}
-.van-diagram-box {
-  width: 44%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
+.vehicle-pane { justify-content: space-between; gap: 0.3cqw; padding: 0.1cqh 0.15cqw; }
+.van-diagram-box { width: 44%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .van-top-svg { width: 100%; height: 100%; overflow: visible; }
 .svg-door-l, .svg-door-r, .svg-tailgate { transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
 .van-diagram-box.door-l-open .svg-door-l { transform: translate(-11px, -3px); }
 .van-diagram-box.door-r-open .svg-door-r { transform: translate(-11px, 3px); }
 .van-diagram-box.tailgate-open .svg-tailgate { transform: translateX(-7px) scaleY(1.06); }
 
-.veh-right-col {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 0.25cqh;
-}
-.dcc-pills-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.22cqw;
-}
+.veh-right-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; gap: 0.25cqh; }
+.dcc-pills-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.22cqw; }
 .dcc-chip {
-  border-radius: 0.38cqw;
-  border: 1px solid rgba(110, 174, 232, 0.36);
-  background: rgba(16, 30, 48, 0.88);
-  color: #b7d2eb;
-  font-size: 0.62cqw;
-  font-weight: 800;
-  padding: 0.22cqh 0.1cqw;
-  cursor: pointer;
+  border-radius: 0.38cqw; border: 1px solid rgba(110, 174, 232, 0.36); background: rgba(16, 30, 48, 0.88);
+  color: #b7d2eb; font-size: 0.62cqw; font-weight: 800; padding: 0.22cqh 0.1cqw; cursor: pointer;
 }
-.dcc-chip.active {
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.56), rgba(16, 86, 146, 0.84));
-  border-color: #9be5ff;
-  color: #ffffff;
-}
-.veh-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.54cqw;
-  color: #9ec6e8;
-  white-space: nowrap;
-}
+.dcc-chip.active { background: linear-gradient(180deg, rgba(56, 182, 255, 0.56), rgba(16, 86, 146, 0.84)); border-color: #9be5ff; color: #ffffff; }
+.veh-meta-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.54cqw; color: #9ec6e8; white-space: nowrap; }
 .veh-meta-row b { color: #66d4ff; }
 
-/* 6-Tab Bottom Dock */
-.screen-tabs {
-  width: 100%;
-  flex: 0 0 2.9cqh;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.2cqw;
-}
+.screen-tabs { width: 100%; flex: 0 0 3.0cqh; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.2cqw; }
 .screen-tab {
-  border-radius: 0.38cqw;
-  border: 1px solid rgba(110, 172, 232, 0.32);
-  background: rgba(10, 18, 30, 0.94);
-  color: #9cb8d4;
-  font-size: 0.64cqw;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
+  border-radius: 0.38cqw; border: 1px solid rgba(110, 172, 232, 0.32); background: rgba(10, 18, 30, 0.94);
+  color: #9cb8d4; font-size: 0.64cqw; font-weight: 800; cursor: pointer; padding: 0;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .screen-tab:active { transform: scale(0.93); }
 .screen-tab.active {
   background: linear-gradient(180deg, rgba(56, 182, 255, 0.54), rgba(14, 82, 138, 0.78));
-  border-color: #9ce6ff;
-  color: #ffffff;
-  box-shadow: 0 0 0.5cqw rgba(56, 182, 255, 0.45);
+  border-color: #9ce6ff; color: #ffffff; box-shadow: 0 0 0.5cqw rgba(56, 182, 255, 0.45);
 }
 
-/* Screen-Right Vertical Electric Sliding Doors & Tailgate Bay (Multivan Signature!) */
-.t7-doors-bay {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35cqh;
-  height: 100%;
-}
+.t7-doors-bay { display: flex; flex-direction: column; gap: 0.35cqh; height: 100%; }
 .t7-door-btn {
-  flex: 1 1 0;
-  min-height: 0;
-  border-radius: 0.45cqw;
-  border: 1.1px solid rgba(120, 180, 236, 0.36);
-  background: linear-gradient(180deg, #223044 0%, #101824 100%);
-  color: #d6eafc;
-  font-size: 0.76cqw;
-  font-weight: 800;
-  line-height: 1.05;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  flex: 1 1 0; min-height: 0; border-radius: 0.45cqw; border: 1.1px solid rgba(120, 180, 236, 0.36);
+  background: linear-gradient(180deg, #223044 0%, #101824 100%); color: #d6eafc;
+  font-size: 0.8cqw; font-weight: 800; line-height: 1.05; cursor: pointer; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   transition: transform 0.08s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
-.t7-door-btn span { font-size: 0.6cqw; font-weight: 800; }
+.t7-door-btn span { font-size: 0.62cqw; font-weight: 800; }
 .t7-door-btn:active { transform: scale(0.92); }
 .t7-door-btn.open {
   background: linear-gradient(180deg, rgba(56, 182, 255, 0.58), rgba(14, 92, 152, 0.88));
-  border-color: #a6e9ff;
-  color: #ffffff;
-  box-shadow: 0 0 0.75cqw var(--vw-blue-glow);
+  border-color: #a6e9ff; color: #ffffff; box-shadow: 0 0 0.75cqw var(--vw-blue-glow);
 }
 
 /* =========================================================
-   G. CENTER LOWER CONSOLE STACK (x=46.0%..66.0%, y=63.2%..98.6%)
-   3 Clean Rows Preserving ALL Multivan T7 Signature Features!
+   G. CENTER LOWER CONSOLE STACK (x=45.2%..65.6%, y=56.8%..98.8%)
    ========================================================= */
 .center-lower-stack {
   position: absolute;
-  left: 46.0%;
-  width: 20.0%;
-  top: 63.2%;
-  bottom: 1.4%;
+  left: 45.2%;
+  width: 20.4%;
+  top: 56.8%;
+  bottom: 1.2%;
   z-index: 14;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.55cqh;
-  padding: 0.65cqh 0.42cqw;
+  gap: 0.6cqh;
+  padding: 0.7cqh 0.45cqw;
   border-radius: 0.95cqw;
   background: linear-gradient(180deg, rgba(16, 21, 30, 0.94) 0%, rgba(9, 12, 18, 0.96) 100%);
-  border: 1.4px solid rgba(120, 178, 232, 0.36);
-  box-shadow: 0 0.55cqw 1.45cqw rgba(0, 0, 0, 0.86), 0 0 0.8cqw var(--mood-soft);
+  border: 1.3px solid rgba(120, 178, 232, 0.34);
+  box-shadow: 0 0.55cqw 1.45cqw rgba(0, 0, 0, 0.86);
 }
 
-/* Row 1: VW Blue–Red Temperature & Volume Touch Slider Bar */
 .vw-touch-slider-bar {
-  flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  gap: 0.3cqw;
-  padding: 0.3cqh 0.3cqw;
-  border-radius: 0.6cqw;
-  background: rgba(7, 11, 18, 0.92);
-  border: 1px solid rgba(110, 174, 232, 0.3);
+  flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 0.3cqw;
+  padding: 0.35cqh 0.32cqw; border-radius: 0.62cqw;
+  background: rgba(7, 11, 18, 0.92); border: 1px solid rgba(110, 174, 232, 0.3);
 }
-.slider-group {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.14cqw;
-  min-width: 0;
-}
+.slider-group { display: flex; align-items: center; justify-content: space-between; gap: 0.14cqw; min-width: 0; }
 .sl-step {
-  width: 1.85cqw;
-  height: 100%;
-  flex: 0 0 1.85cqw;
-  border-radius: 0.42cqw;
-  border: 1px solid rgba(140, 186, 230, 0.34);
-  background: linear-gradient(180deg, #273242, #121822);
-  color: #eef6ff;
-  font-size: 1.0cqw;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
+  width: 1.9cqw; height: 100%; flex: 0 0 1.9cqw; border-radius: 0.45cqw;
+  border: 1px solid rgba(140, 186, 230, 0.34); background: linear-gradient(180deg, #273242, #121822);
+  color: #eef6ff; font-size: 1.05cqw; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
 }
 .sl-step:active { transform: scale(0.91); }
 .sl-cool { border-color: rgba(56, 182, 255, 0.62); color: #7ad8ff; }
 .sl-warm { border-color: rgba(255, 92, 84, 0.62); color: #ff8e86; }
-.sl-val {
-  flex: 1 1 0;
-  text-align: center;
-  font-size: 1.06cqw;
-  font-weight: 900;
-  color: #7ee0ff;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.vol-track {
-  flex: 1 1 0;
-  height: 1.1cqh;
-  border-radius: 999px;
-  background: #1b2534;
-  border: 1px solid rgba(110, 174, 232, 0.3);
-  overflow: hidden;
-}
-.vol-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #38b6ff, #8cf0ff);
-  border-radius: 999px;
-  transition: width 0.15s ease;
-}
+.sl-val { flex: 1 1 0; text-align: center; font-size: 1.1cqw; font-weight: 900; color: #7ee0ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vol-track { flex: 1 1 0; height: 1.15cqh; border-radius: 999px; background: #1b2534; border: 1px solid rgba(110, 174, 232, 0.3); overflow: hidden; }
+.vol-fill { height: 100%; background: linear-gradient(90deg, #38b6ff, #8cf0ff); border-radius: 999px; transition: width 0.15s ease; }
 
-/* Row 2: T7 Capacitive Shortcut Strip (CLIMA / AUTO / MODE / ASSIST) */
-.t7-shortcut-strip {
-  flex: 1.08 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.3cqw;
-}
+.t7-shortcut-strip { flex: 1.08 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.32cqw; }
 
-/* Row 3: T7 Open Lower Utility Shelf (置杯架 / 無線充 / 氣氛燈 / 音響) */
-.t7-lower-shelf {
-  flex: 1.08 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.3cqw;
-}
+/* 3 Large Clean Utility Shelf Buttons (Ambient Removed!) */
+.t7-lower-shelf { flex: 1.08 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.36cqw; }
 .shelf-btn {
-  border-radius: 0.6cqw;
-  border: 1.2px solid rgba(120, 176, 228, 0.34);
-  background: linear-gradient(180deg, #252e3c 0%, #11161f 100%);
-  color: #e4f0fc;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.16cqh;
-  cursor: pointer;
-  padding: 0.15cqh 0.15cqw;
+  border-radius: 0.65cqw; border: 1.2px solid rgba(120, 176, 228, 0.34);
+  background: linear-gradient(180deg, #252e3c 0%, #11161f 100%); color: #e4f0fc;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.22cqh; cursor: pointer; padding: 0.2cqh 0.2cqw;
   transition: transform 0.08s, border-color 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.2s;
 }
 .shelf-btn:active { transform: scale(0.93); }
-.shelf-ico { font-size: 1.05cqw; line-height: 1; }
-.shelf-txt { font-size: 0.68cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
+.shelf-ico { font-size: 1.2cqw; line-height: 1; }
+.shelf-txt { font-size: 0.78cqw; font-weight: 800; line-height: 1; white-space: nowrap; }
 .shelf-btn.active {
-  border-color: var(--vw-blue);
-  background: linear-gradient(180deg, rgba(56, 182, 255, 0.36), rgba(14, 62, 108, 0.78));
-  color: #ffffff;
-  box-shadow: 0 0 0.7cqw var(--vw-blue-glow);
-}
-.ambient-dot {
-  width: 0.86cqw;
-  height: 0.86cqw;
-  border-radius: 50%;
-  background: var(--mood-color);
-  border: 1.2px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0 0.6cqw var(--mood-color);
-  margin-bottom: 0.14cqh;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
-}
-.mood-pill.mood-active {
-  border-color: var(--mood-color);
-  background: linear-gradient(180deg, var(--mood-soft), #121721);
-  color: #ffffff;
-  box-shadow: 0 0 0.75cqw var(--mood-soft);
-}
-.mood-pill.mood-auto {
-  border-color: var(--mood-color);
-  background: linear-gradient(135deg, rgba(255, 94, 168, 0.38), rgba(56, 182, 255, 0.38), rgba(255, 213, 74, 0.38));
-  color: #ffffff;
-  box-shadow: 0 0 0.95cqw var(--mood-color);
+  border-color: var(--vw-blue); background: linear-gradient(180deg, rgba(56, 182, 255, 0.36), rgba(14, 62, 108, 0.78));
+  color: #ffffff; box-shadow: 0 0 0.7cqw var(--vw-blue-glow);
 }
 
-/* Engine-off dimmed look for ignition-dependent buttons */
 .cockpit-unified.engine-off .dsg-btn:not([data-gear="P"]),
-.cockpit-unified.engine-off #btn-ambient,
 .cockpit-unified.engine-off #btn-ac,
 .cockpit-unified.engine-off #btn-auto,
 .cockpit-unified.engine-off #btn-auto-screen,
@@ -1552,22 +1131,21 @@ html, body {
 }
 
 /* =========================================================
-   H. RIGHT PASSENGER SIDE:
-   - Unobstructed Right Air Vent (x >= 81.8%)
-   - Upper Walnut Woodgrain Secret Box (x=65.2%..81.4%, y=44.6%..56.0%)
-   - Lower Charcoal Main Glovebox (x=66.8%..89.2%, y=66.2%..82.5% -> opens to 98.5%)
+   H. RIGHT PASSENGER SIDE: EXACT OEM-CONTOUR STORAGE BOXES
+   - Upper Walnut Woodgrain Parallelogram: x=63.4%..87.6%, y=35.8%..50.2%
+   - Lower Curved Charcoal Glovebox: x=66.2%..93.4%, y=64.0%..85.4% (opens to 98.5%)
    ========================================================= */
 .passenger-vent-tag {
   position: absolute;
-  right: 4.0%;
-  top: 38.6%;
+  right: 2.2%;
+  top: 32.0%;
   z-index: 15;
-  padding: 0.32cqh 0.65cqw;
+  padding: 0.34cqh 0.68cqw;
   border-radius: 999px;
   background: rgba(10, 16, 26, 0.88);
   border: 1px solid rgba(56, 182, 255, 0.65);
   color: #a8e8ff;
-  font-size: 0.78cqw;
+  font-size: 0.82cqw;
   font-weight: 700;
   opacity: 0;
   transition: opacity 0.3s;
@@ -1576,42 +1154,40 @@ html, body {
 }
 .passenger-vent-tag.on { opacity: 1; }
 
-.box-shape-outline {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-}
+.box-shape-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .box-shape-outline polygon {
   fill: none;
-  stroke: rgba(175, 208, 238, 0.72);
+  stroke: rgba(205, 182, 152, 0.72);
   stroke-width: 2.0;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
 }
+.upper-closed-outline polygon {
+  stroke: rgba(226, 198, 162, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
 
-/* Upper Walnut Woodgrain Secret Box */
+/* Upper Walnut Woodgrain Secret Box (Exact Slanted Parallelogram Matching Real Walnut Trim!) */
 .upper-secret-box {
   position: absolute;
-  left: 65.2%;
-  width: 16.2%;
-  top: 44.6%;
-  height: 11.4%;
+  left: 63.4%;
+  width: 24.2%;
+  top: 35.8%;
+  height: 14.4%;
   z-index: 15;
-  perspective: 420px;
+  perspective: 440px;
 }
 .upper-box-cavity {
   position: absolute;
   inset: 0;
-  clip-path: polygon(0% 4%, 100% 6%, 99% 94%, 1% 98%);
+  clip-path: polygon(0% 0%, 83.5% 10.4%, 100% 94.4%, 17.4% 100%);
   background: linear-gradient(180deg, #271e16 0%, #120e0b 65%, #080706 100%);
-  box-shadow: inset 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.94);
+  box-shadow: inset 0 0.7cqw 1.6cqw rgba(0, 0, 0, 0.94);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.9cqh 0.5cqw 0.4cqh;
+  padding: 1.2cqh 2.6cqw 0.5cqh 2.8cqw;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.24s ease;
@@ -1619,13 +1195,14 @@ html, body {
 .upper-secret-box.open .upper-box-cavity { opacity: 1; pointer-events: auto; }
 .upper-box-led {
   position: absolute;
-  top: 10%;
-  left: 12%;
-  right: 12%;
-  height: 0.36cqh;
+  top: 12%;
+  left: 14%;
+  right: 22%;
+  height: 0.4cqh;
   border-radius: 999px;
   background: #ffd38c;
   box-shadow: 0 2px 8px rgba(255, 196, 102, 0.95);
+  transform: rotate(2.4deg);
 }
 .upper-box-items {
   width: 100%;
@@ -1633,16 +1210,16 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 0.25cqw;
-  padding-top: 0.4cqh;
+  gap: 0.35cqw;
+  padding-top: 0.5cqh;
 }
 .ub-item {
-  width: 3.9cqw;
-  height: 7.8cqh;
-  border-radius: 0.65cqw;
-  border: 1.2px solid rgba(255, 222, 170, 0.62);
+  width: 4.3cqw;
+  height: 9.2cqh;
+  border-radius: 0.7cqw;
+  border: 1.3px solid rgba(255, 222, 170, 0.62);
   background: rgba(20, 22, 26, 0.92);
-  font-size: 1.75cqw;
+  font-size: 1.95cqw;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1653,21 +1230,23 @@ html, body {
 }
 .ub-item:active { transform: scale(0.86) rotate(-8deg); border-color: var(--vw-blue); }
 
+/* Slanted Flipped-Up Walnut Lid Bar directly matching the upper walnut opening */
 .upper-box-close {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(100% + 0.7cqh);
-  height: 7.2cqh;
-  clip-path: polygon(0% 8%, 100% 10%, 99% 96%, 1% 98%);
+  bottom: calc(100% + 0.6cqh);
+  height: 8.2cqh;
+  clip-path: polygon(0% 100%, 83.5% 100%, 92.0% 10%, 8.5% 0%);
   border: none;
-  background: linear-gradient(180deg, rgba(114, 86, 62, 0.96) 0%, rgba(68, 49, 34, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(116, 86, 62, 0.97) 0%, rgba(68, 49, 34, 0.98) 100%);
   color: #f8efe4;
-  font-size: 0.92cqw;
+  font-size: 0.98cqw;
   font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-right: 1.2cqw;
   cursor: pointer;
   filter: drop-shadow(0 0.35cqw 0.85cqw rgba(0, 0, 0, 0.82));
   opacity: 0;
@@ -1683,13 +1262,14 @@ html, body {
 .upper-box-lid {
   position: absolute;
   inset: 0;
-  clip-path: polygon(0% 4%, 100% 6%, 99% 94%, 1% 98%);
+  clip-path: polygon(0% 0%, 83.5% 10.4%, 100% 94.4%, 17.4% 100%);
   border: none;
   background: transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-left: 1.2cqw;
   transform-origin: top center;
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, background 0.2s;
 }
@@ -1698,55 +1278,56 @@ html, body {
 .ub-pill-hint {
   display: inline-flex;
   align-items: center;
-  padding: 0.42cqh 0.82cqw;
+  padding: 0.48cqh 0.9cqw;
   border-radius: 999px;
   background: rgba(14, 16, 22, 0.84);
   border: 1.2px solid rgba(212, 182, 146, 0.78);
   color: #f7ead8;
-  font-size: 0.86cqw;
+  font-size: 0.92cqw;
   font-weight: 800;
   box-shadow: 0 0.28cqw 0.8cqw rgba(0, 0, 0, 0.65);
   white-space: nowrap;
 }
 
-/* Lower Main Charcoal Glovebox */
+/* Lower Main Charcoal Glovebox (Exact Curved Seam Contour of Multivan Lower Glovebox!) */
 .lower-glovebox {
   position: absolute;
-  left: 66.8%;
-  width: 22.4%;
-  top: 66.2%;
-  height: 16.4%;
+  left: 66.2%;
+  width: 27.2%;
+  top: 64.0%;
+  height: 21.4%;
   z-index: 14;
   perspective: 520px;
 }
 .glovebox-toggle-closed {
   position: absolute;
   inset: 0;
-  clip-path: polygon(1% 6%, 99% 2%, 96% 95%, 2% 98%);
+  clip-path: polygon(1.1% 24.3%, 32.4% 16.8%, 65.4% 8.4%, 100.0% 0.0%, 97.1% 37.4%, 87.5% 70.1%, 74.6% 91.6%, 37.9% 97.2%, 0.0% 100.0%);
   background: transparent;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 2.2cqh 2.6cqw 0 0;
   transition: opacity 0.24s ease, background 0.2s;
 }
 .glovebox-toggle-closed:hover { background: rgba(56, 182, 255, 0.08); }
 .lower-closed-outline polygon {
-  stroke: rgba(138, 188, 232, 0.36);
-  stroke-width: 1.4;
+  stroke: rgba(138, 188, 232, 0.42);
+  stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
 .gb-pill-hint {
   display: inline-flex;
   align-items: center;
   gap: 0.35cqw;
-  padding: 0.58cqh 1.0cqw;
+  padding: 0.62cqh 1.08cqw;
   border-radius: 999px;
   background: rgba(12, 16, 24, 0.88);
   border: 1.3px solid rgba(56, 182, 255, 0.78);
   color: #d6f0ff;
-  font-size: 0.88cqw;
+  font-size: 0.94cqw;
   font-weight: 800;
   box-shadow: 0 0.4cqw 1.0cqw rgba(0, 0, 0, 0.74);
   animation: gentlePulse 2.4s ease-in-out infinite;
@@ -1760,15 +1341,15 @@ html, body {
   left: 0;
   right: 0;
   top: 0;
-  height: 194%;
-  clip-path: polygon(1% 4%, 99% 1%, 96% 97%, 2% 99%);
+  height: 161.2%;
+  clip-path: polygon(1.1% 15.1%, 32.4% 10.4%, 65.4% 5.2%, 100.0% 0.0%, 96.3% 37.7%, 84.6% 75.4%, 68.4% 95.7%, 28.7% 99.1%, 0.0% 100.0%);
   background: linear-gradient(180deg, #1b222e 0%, #0e131b 58%, #070a10 100%);
   box-shadow: inset 0 1.0cqw 2.0cqw rgba(0, 0, 0, 0.94);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 2.8cqh 0.8cqw 1.3cqh;
+  padding: 4.8cqh 3.8cqw 1.5cqh 1.0cqw;
   opacity: 0;
   pointer-events: none;
   transform-origin: top center;
@@ -1776,32 +1357,26 @@ html, body {
   transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lower-glovebox.gb-open .glovebox-open-panel { opacity: 1; pointer-events: auto; transform: rotateX(0deg) scale(1); }
-.lower-open-outline polygon { stroke: rgba(138, 192, 238, 0.72); stroke-width: 2.0; }
+.lower-open-outline polygon { stroke: rgba(138, 192, 238, 0.75); stroke-width: 2.0; }
 .glovebox-led {
   position: absolute;
-  top: 7%;
+  top: 12%;
   left: 10%;
-  right: 10%;
-  height: 0.38cqh;
+  right: 16%;
+  height: 0.4cqh;
   border-radius: 999px;
   background: #ffd38c;
   box-shadow: 0 2px 10px rgba(255, 194, 96, 0.95);
+  transform: rotate(-3.2deg);
 }
-.glovebox-items {
-  width: 100%;
-  flex: 1 1 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 0.22cqw;
-}
+.glovebox-items { width: 100%; flex: 1 1 0; display: flex; align-items: center; justify-content: space-around; gap: 0.28cqw; }
 .gb-item {
-  width: 3.7cqw;
-  height: 9.8cqh;
-  border-radius: 0.65cqw;
-  border: 1.2px solid rgba(140, 192, 236, 0.52);
+  width: 4.1cqw;
+  height: 10.2cqh;
+  border-radius: 0.7cqw;
+  border: 1.3px solid rgba(140, 192, 236, 0.54);
   background: rgba(18, 24, 34, 0.92);
-  font-size: 1.75cqw;
+  font-size: 1.9cqw;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1811,19 +1386,16 @@ html, body {
   transition: transform 0.15s, border-color 0.2s, background 0.2s;
 }
 .gb-item:active { transform: scale(0.86) rotate(-8deg); }
-.gb-item.active {
-  background: rgba(56, 182, 255, 0.38);
-  border-color: var(--vw-blue);
-  box-shadow: 0 0 0.9cqw var(--vw-blue-glow);
-}
+.gb-item.active { background: rgba(56, 182, 255, 0.38); border-color: var(--vw-blue); box-shadow: 0 0 0.9cqw var(--vw-blue-glow); }
 .glovebox-close-btn {
-  width: 78%;
-  flex: 0 0 6.2cqh;
+  width: 72%;
+  flex: 0 0 6.4cqh;
+  margin-right: 1.8cqw;
   border-radius: 999px;
   border: 1.3px solid rgba(138, 192, 238, 0.58);
   background: linear-gradient(180deg, #253142, #121824);
   color: #edf5ff;
-  font-size: 0.9cqw;
+  font-size: 0.94cqw;
   font-weight: 800;
   cursor: pointer;
   display: flex;
@@ -1850,16 +1422,6 @@ html, body {
   100% { opacity: 0; transform: translate(-45%, -68px) scale(0.95) rotate(12deg); }
 }
 
-.camera-flash {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: #fff9eb;
-  opacity: 0;
-  pointer-events: none;
-}
+.camera-flash { position: fixed; inset: 0; z-index: 200; background: #fff9eb; opacity: 0; pointer-events: none; }
 .camera-flash.snap { animation: camSnap 0.42s ease-out forwards; }
-@keyframes camSnap {
-  0% { opacity: 0.85; }
-  100% { opacity: 0; }
-}
+@keyframes camSnap { 0% { opacity: 0.85; } 100% { opacity: 0; } }

@@ -1,13 +1,13 @@
-const CACHE_NAME = 'multivan-cockpit-v5';
+const CACHE_NAME = 'multivan-cockpit-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './app.js?v=5',
-  './manifest.json?v=5',
-  './assets/dashboard_multivan_nowheel.png',
+  './styles.css?v=6',
+  './app.js?v=6',
+  './manifest.json?v=6',
+  './assets/dashboard_multivan_nowheel.png?v=6',
   './assets/steering_wheel.png',
-  './assets/hood_overlay.png',
+  './assets/hood_overlay.png?v=6',
   './icons/icon-180.png?v=5',
   './icons/icon-192.png?v=5',
   './icons/icon-512.png?v=5'
@@ -29,7 +29,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first for HTML/CSS/JS so updates appear immediately online, cache fallback offline
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
