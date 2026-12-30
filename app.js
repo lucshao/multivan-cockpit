@@ -1404,7 +1404,7 @@
 
   function render3DRoadScene(ctx, W, H, opts) {
     const isRear = !!opts.isRear;
-    const baseHorizonY = H * (isRear ? 0.34 : 0.38);
+    const baseHorizonY = H * (isRear ? 0.34 : 0.45);
     const dir = isRear ? -1 : 1;
     const timeSec = performance.now() * 0.001;
     const rb = rainBlend;

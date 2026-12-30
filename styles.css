@@ -168,7 +168,7 @@ html, body {
 
 .cockpit-stage {
   position: relative;
-  width: min(max(100vw, calc(100vh * 1280 / 677)), calc(100vw / 0.90), calc(100vh * 1280 / 677 * 1.115));
+  width: min(max(100vw, calc(100vh * 1280 / 677)), calc(100vw / 0.90), calc(100vh * 1280 / 677 * 1.035));
   height: auto;
   aspect-ratio: 1280 / 677;
   flex: 0 0 auto;
@@ -178,7 +178,7 @@ html, body {
   box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
 }
 
-/* LAYER 1: Live 60fps 3D Coastal Highway + Evoque-Ratio Panoramic Windshield */
+/* LAYER 1: Live 60fps 3D Coastal Highway + High Panoramic Windshield */
 .windshield-zone {
   position: absolute;
   top: 0;
@@ -197,13 +197,13 @@ html, body {
   z-index: 1;
   pointer-events: none;
 }
-/* Hood stays strictly inside front windshield A-pillars (x=20.8%..79.2%) with realistic MPV proportions */
+/* Hood stays strictly inside front windshield A-pillars (x=20.8%..79.2%) with realistic high-seating MPV view */
 .windshield-img {
   position: absolute;
   left: 20.8%;
   width: 58.4%;
-  bottom: 13.5%;
-  height: 22.0%;
+  bottom: 12.0%;
+  height: 18.0%;
   object-fit: fill;
   z-index: 2;
   pointer-events: none;
