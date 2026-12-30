@@ -2126,6 +2126,15 @@
       b.classList.toggle('lit', on && idx < state.fanLevel);
     });
     const coolFlow = on && state.fanLevel > 0;
+    document.querySelectorAll('#console-fan-bars .cf-bar').forEach((b, idx) => {
+      b.classList.toggle('lit', coolFlow && idx < state.fanLevel);
+    });
+    const cfDisplay = document.getElementById('console-fan-display');
+    if (cfDisplay) cfDisplay.classList.toggle('on', coolFlow);
+    const cfNum = document.getElementById('console-fan-num');
+    if (cfNum) cfNum.textContent = coolFlow ? `${state.fanLevel}格` : '0格';
+    const btnFanStep = document.getElementById('btn-fan-step');
+    if (btnFanStep) btnFanStep.classList.toggle('on-blue', coolFlow);
     document.getElementById('ac-breeze-bar').classList.toggle('on', coolFlow);
     document.getElementById('passenger-vent-tag').classList.toggle('on', coolFlow);
     document.getElementById('passenger-vent-tag').textContent = `❄ ${state.passengerTemp}°C · ${state.fanLevel}格`;
@@ -2541,6 +2550,29 @@
       state.fanLevel = Math.min(7, state.fanLevel + 1);
       playClick(960, 0.05, 0.18);
       showToast(`風量：${state.fanLevel} 格`);
+      render();
+    });
+    document.getElementById('btn-fan-step').addEventListener('click', () => {
+      if (!requireEngine('調整風量')) return;
+      state.autoMode = false;
+      if (!state.climatePower || state.fanLevel === 0) {
+        state.climatePower = true;
+        state.fanLevel = 1;
+        playClick(700, 0.05, 0.17);
+        showToast('🌬 空調風量：1 格');
+      } else if (state.fanLevel < 7) {
+        state.fanLevel += 1;
+        playClick(660 + state.fanLevel * 55, 0.05, 0.18);
+        showToast(`🌬 空調風量：${state.fanLevel} 格`);
+      } else {
+        state.fanLevel = 0;
+        state.climatePower = false;
+        state.acOn = false;
+        state.autoStartedClimateByAC = false;
+        stopFanNodeNow();
+        playClick(440, 0.06, 0.16);
+        showToast('空調風量已關閉');
+      }
       render();
     });
     document.getElementById('btn-ac').addEventListener('click', () => {

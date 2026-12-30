@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Multivan 駕艙" />
-  <link rel="manifest" href="./manifest.json?v=9" />
+  <link rel="manifest" href="./manifest.json?v=10" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=5" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <!-- Portrait phone prompt -->
@@ -320,19 +320,30 @@
 
         <!-- =====================================================
              G. CENTER LOWER CONSOLE STACK (Clean 3-Row Layout!)
-             Row 1: Dual-Zone Temp (spaced cleanly in center)
-             Row 2: 頭燈 · 音樂 · AUTO · 下雨
-             Row 3: Volume Bar (− [slim track] +)
+             Row 1: Dual-Zone Temp + Center Fan-Level Bars
+             Row 2: 頭燈 · 風量 · AUTO · 下雨
+             Row 3: 音樂 · Volume Bar (− [slim track] +)
              ===================================================== -->
         <div class="center-lower-stack" aria-label="Multivan T7 雙區恆溫、常用功能與音量控制區">
-          <!-- Row 1: Dual-Zone Temperature with clean center spacing -->
-          <div class="dual-temp-row" aria-label="雙區恆溫空調控制">
+          <!-- Row 1: Dual-Zone Temperature with Center Fan Level Display -->
+          <div class="dual-temp-row" aria-label="雙區恆溫與風量顯示">
             <div class="slider-group slider-temp">
               <button class="sl-step sl-cool" id="temp-l-minus" type="button" aria-label="左區降溫">−</button>
               <span class="sl-val" id="dial-val-l">23°</span>
               <button class="sl-step sl-warm" id="temp-l-plus" type="button" aria-label="左區升溫">+</button>
             </div>
-            <div class="dual-temp-spacer" aria-hidden="true"></div>
+            <div class="dual-fan-display" id="console-fan-display" aria-label="風量格數顯示">
+              <span class="cf-num" id="console-fan-num">0格</span>
+              <div class="cf-bars" id="console-fan-bars" aria-hidden="true">
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+                <span class="cf-bar"></span>
+              </div>
+            </div>
             <div class="slider-group slider-temp">
               <button class="sl-step sl-cool" id="temp-r-minus" type="button" aria-label="右區降溫">−</button>
               <span class="sl-val" id="dial-val-r">23°</span>
@@ -340,22 +351,27 @@
             </div>
           </div>
 
-          <!-- Row 2: 頭燈 · 音樂 · AUTO · 下雨 -->
-          <div class="t7-quick-row" aria-label="頭燈、音樂、AUTO、下雨功能鍵">
+          <!-- Row 2: 頭燈 · 風量 · AUTO · 下雨 -->
+          <div class="t7-quick-row" aria-label="頭燈、風量、AUTO、下雨功能鍵">
             <button class="hw-btn quick-btn" id="btn-iqlight" type="button" title="IQ.Light 矩陣頭燈">
               <span class="led"></span>
               <span class="q-ico">💡</span>
               <span class="q-txt">頭燈</span>
             </button>
-            <button class="hw-btn quick-btn" id="btn-audio-short" type="button" title="音樂播放">
+            <button class="hw-btn quick-btn" id="btn-fan-step" type="button" title="調整空調風量">
               <span class="led"></span>
-              <span class="q-ico">🎵</span>
-              <span class="q-txt" id="audio-short-txt">音樂</span>
+              <svg class="q-fan-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12 C12 7.2 15.2 4 18 5.2 C20.4 6.2 18.8 10.6 14.4 11.6 Z" fill="currentColor" />
+                <path d="M12 12 C16.8 12 20 15.2 18.8 18 C17.8 20.4 13.4 18.8 12.4 14.4 Z" fill="currentColor" />
+                <path d="M12 12 C12 16.8 8.8 20 6 18.8 C3.6 17.8 5.2 13.4 9.6 12.4 Z" fill="currentColor" />
+                <path d="M12 12 C7.2 12 4 8.8 5.2 6 C6.2 3.6 10.6 5.2 11.6 9.6 Z" fill="currentColor" />
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+              </svg>
+              <span class="q-txt">風量</span>
             </button>
-            <button class="hw-btn quick-btn btn-auto-key" id="btn-auto" type="button" title="AUTO 23°C 恆溫空調">
+            <button class="hw-btn quick-btn btn-auto-key" id="btn-auto" type="button" title="AUTO 恆溫空調">
               <span class="led"></span>
               <span class="q-main">AUTO</span>
-              <span class="hw-sub">23°·2格</span>
             </button>
             <button class="hw-btn quick-btn" id="btn-rain" type="button" title="模擬下雨天氣">
               <span class="led"></span>
@@ -364,8 +380,13 @@
             </button>
           </div>
 
-          <!-- Row 3: Volume (− [slim horizontal bar] +) -->
-          <div class="volume-row" aria-label="主音量控制條">
+          <!-- Row 3: 音樂 + Volume (− [slim horizontal bar] +) -->
+          <div class="volume-row" aria-label="音樂鍵與主音量控制條">
+            <button class="hw-btn vol-music-btn" id="btn-audio-short" type="button" title="音樂播放">
+              <span class="led"></span>
+              <span class="vm-ico">🎵</span>
+              <span class="vm-txt" id="audio-short-txt">音樂</span>
+            </button>
             <button class="vol-step" id="vol-minus" type="button" aria-label="降低音量">−</button>
             <div class="vol-center">
               <div class="vol-label-row">
@@ -439,6 +460,6 @@
     </section>
   </main>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>
