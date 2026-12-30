@@ -703,7 +703,7 @@
       fanGain.connect(masterOut);
       fanNode.start();
     }
-    const level = 0.04 + state.fanLevel * 0.022;
+    const level = 0.04 + state.fanLevel * 0.03;
     fanGain.gain.setTargetAtTime(level, ctx.currentTime, 0.12);
   }
 
@@ -2547,7 +2547,7 @@
       if (!requireEngine('調整風量')) return;
       state.climatePower = true;
       state.autoMode = false;
-      state.fanLevel = Math.min(7, state.fanLevel + 1);
+      state.fanLevel = Math.min(5, state.fanLevel + 1);
       playClick(960, 0.05, 0.18);
       showToast(`風量：${state.fanLevel} 格`);
       render();
@@ -2560,9 +2560,9 @@
         state.fanLevel = 1;
         playClick(700, 0.05, 0.17);
         showToast('🌬 空調風量：1 格');
-      } else if (state.fanLevel < 7) {
+      } else if (state.fanLevel < 5) {
         state.fanLevel += 1;
-        playClick(660 + state.fanLevel * 55, 0.05, 0.18);
+        playClick(660 + state.fanLevel * 75, 0.05, 0.18);
         showToast(`🌬 空調風量：${state.fanLevel} 格`);
       } else {
         state.fanLevel = 0;
